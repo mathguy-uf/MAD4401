@@ -12,6 +12,12 @@ The primary student interface is the GitHub Pages course site:
 
 Students should normally begin there rather than browsing the repository file tree.
 
+## Final exam review
+
+[Open the cumulative final exam review (PDF)](review/MAD4401_Final_Exam_Review.pdf) for a topic map,
+practice across all three modules, worked solutions, and links to the lecture
+notebooks and Runge–Kutta notes.
+
 ## Start here
 
 New to Git, GitHub, Jupyter, Colab, or Binder?
