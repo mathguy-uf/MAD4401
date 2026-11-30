@@ -70,7 +70,7 @@ Move from piecewise constants to piecewise linear and quadratic approximations. 
 
 ### Section 9 — Lagrange Interpolation at Chebyshev Roots
 
-An interactive Python adaptation of Sarah Pollock's `lagrange_interp.m` and
+An interactive Python adaptation of Sara Pollock's `lagrange_interp.m` and
 `cheby_lagrange.m`. Compare equally spaced, random, and Chebyshev root nodes;
 explore the Runge phenomenon; and see why the roots of $T_{n+1}$ minimize the
 maximum absolute nodal product for a degree-at-most-$n$ interpolant. The lesson
