@@ -107,7 +107,7 @@ const courseModules = {
     {
       number: '09',
       title: 'Lagrange Interpolation at Chebyshev Roots',
-      description: "Sarah Pollock's examples in Python: compare equal, random, and Chebyshev nodes, explore Runge error, and see what the roots minimize. Suggested after Sections 1–2.",
+      description: "Sara Pollock's examples in Python: compare equal, random, and Chebyshev nodes, explore Runge error, and see what the roots minimize. Suggested after Sections 1–2.",
       path: 'module_2/09_chebyshev_interpolation.ipynb',
     },
   ],
