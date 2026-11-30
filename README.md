@@ -14,9 +14,9 @@ Students should normally begin there rather than browsing the repository file tr
 
 ## Final exam review
 
-[Open the cumulative final exam review (PDF)](review/MAD4401_Final_Exam_Review.pdf) for a topic map,
+[Open the cumulative final exam review](https://mathguy-uf.github.io/MAD4401/review/) for a topic map,
 practice across all three modules, worked solutions, and links to the lecture
-notebooks and Runge–Kutta notes.
+notebooks and Runge–Kutta notes. A [printable PDF](review/MAD4401_Final_Exam_Review.pdf) is also available.
 
 ## Start here
 
