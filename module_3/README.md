@@ -4,6 +4,12 @@
 
 Module 3 begins with the theory that makes an initial-value problem meaningful, then moves from qualitative geometry to Euler, Taylor, Runge–Kutta, and adaptive methods.
 
+## Interactive numerical labs
+
+[Slope-field sketching](https://mathguy-uf.github.io/MAD4401/labs/#slope) · [Euler and higher-order methods](https://mathguy-uf.github.io/MAD4401/labs/#euler)
+
+Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
+
 ## Start here
 
 | Section | Topic | View | Run in Colab | Launch JupyterLab |
