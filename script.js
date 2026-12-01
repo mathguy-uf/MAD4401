@@ -178,6 +178,9 @@ function notebookLinks(path) {
 }
 
 const interactiveLabs = {
+  'module_1/02_floating_point_and_error.ipynb': 'float',
+  'module_3/00_ivp_foundations.ipynb': 'unique',
+  'module_3/04_taylor_methods.ipynb': 'stages',
   'module_1/01_taylor_series.ipynb': 'taylor',
   'module_2/03_newton_divided_differences.ipynb': 'tables',
   'module_2/04_neville_method.ipynb': 'tables',
@@ -196,8 +199,8 @@ const interactiveLabs = {
   'module_3/01_direction_fields_autonomous_odes.ipynb': 'slope',
   'module_3/02_euler_method.ipynb': 'euler',
   'module_3/03_euler_error.ipynb': 'euler',
-  'module_3/05_rk2_rk3.ipynb': 'euler',
-  'module_3/06_rk4.ipynb': 'euler',
+  'module_3/05_rk2_rk3.ipynb': 'stages',
+  'module_3/06_rk4.ipynb': 'stages',
 };
 function makeResourceCard(resource) {
   const links = notebookLinks(resource.path);
