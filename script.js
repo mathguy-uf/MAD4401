@@ -210,16 +210,18 @@ function makeResourceCard(resource) {
   card.innerHTML = `
     <div class="resource-top">
       <span class="chapter">${resource.number}</span>
-      <span class="available-label">Available</span>
+      <span class="available-label">LESSON</span>
     </div>
     <h3>${resource.title}</h3>
     <p>${resource.description}</p>
-    <div class="notebook-actions">
-      ${interactiveLabs[resource.path] ? `<a href="labs/#${interactiveLabs[resource.path]}">Interactive lab</a>` : ""}
-      <a href="${links.github}">View on GitHub</a>
-      <a href="${links.colab}">Run in Colab</a>
-      <a href="${links.binder}">Launch Binder</a>
+    <div class="notebook-actions lesson-actions">
+      ${interactiveLabs[resource.path] ? `<a class="lesson-primary" href="labs/#${interactiveLabs[resource.path]}">Explore &amp; check understanding →</a>` : ""}
+      <a href="${links.github}">Read lesson &amp; code</a>
     </div>
+    <details class="run-options"><summary>Run Python (optional)</summary>
+      <div class="notebook-actions"><a href="${links.colab}">Google Colab</a>
+      <a href="${links.binder}">Binder / JupyterLab</a></div>
+    </details>
   `;
 
   return card;
@@ -237,3 +239,16 @@ Object.entries(courseModules).forEach(([containerId, resources]) => {
   });
 });
 
+
+try {
+  const state = JSON.parse(localStorage.getItem("mad4401-lab-progress-v1") || "{}");
+  const valid = [...new Set(Object.values(interactiveLabs))];
+  const done = Array.isArray(state.done) ? valid.filter(id => state.done.includes(id)) : [];
+  const progress = document.getElementById("course-progress");
+  const resume = document.getElementById("resume-lab");
+  if (progress) progress.textContent = done.length + " of " + valid.length + " labs marked complete in this browser (optional, not graded).";
+  if (resume && valid.includes(state.last)) {
+    resume.href = "labs/#" + state.last;
+    resume.textContent = "Resume last lab →";
+  }
+} catch (_) { /* Optional local storage is unavailable. */ }
