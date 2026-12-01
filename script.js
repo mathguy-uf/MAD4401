@@ -178,6 +178,11 @@ function notebookLinks(path) {
 }
 
 const interactiveLabs = {
+  'module_1/01_taylor_series.ipynb': 'taylor',
+  'module_2/03_newton_divided_differences.ipynb': 'tables',
+  'module_2/04_neville_method.ipynb': 'tables',
+  'module_2/05_least_squares_best_fit.ipynb': 'least',
+  'module_3/07_rk23_and_method_comparison.ipynb': 'adaptive',
   'module_1/03_bisection_method.ipynb': 'bisection',
   'module_1/04_fixed_point_cobwebs.ipynb': 'fixed',
   'module_1/05_newton_method.ipynb': 'newton',
