@@ -8,7 +8,7 @@ The presentation follows **Leon Q. Brin, _Tea Time Numerical Analysis_** and **B
 
 ## Interactive numerical labs
 
-[Bisection](https://mathguy-uf.github.io/MAD4401/labs/#bisection) · [Fixed-point cobwebs](https://mathguy-uf.github.io/MAD4401/labs/#fixed) · [Newton](https://mathguy-uf.github.io/MAD4401/labs/#newton)
+[Taylor approximation](https://mathguy-uf.github.io/MAD4401/labs/#taylor) · [Bisection](https://mathguy-uf.github.io/MAD4401/labs/#bisection) · [Fixed-point cobwebs](https://mathguy-uf.github.io/MAD4401/labs/#fixed) · [Newton](https://mathguy-uf.github.io/MAD4401/labs/#newton)
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
