@@ -8,7 +8,7 @@ The presentation uses **Eric Sullivan, _Numerical Methods: An Inquiry-Based Appr
 
 ## Interactive numerical labs
 
-[Interpolation and Chebyshev nodes](https://mathguy-uf.github.io/MAD4401/labs/#interp) · [Differentiation](https://mathguy-uf.github.io/MAD4401/labs/#diff) · [Quadrature](https://mathguy-uf.github.io/MAD4401/labs/#quad)
+[Interpolation table builder](https://mathguy-uf.github.io/MAD4401/labs/#tables) · [Least-squares residuals](https://mathguy-uf.github.io/MAD4401/labs/#least) · [Interpolation and Chebyshev nodes](https://mathguy-uf.github.io/MAD4401/labs/#interp) · [Differentiation](https://mathguy-uf.github.io/MAD4401/labs/#diff) · [Quadrature](https://mathguy-uf.github.io/MAD4401/labs/#quad)
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
