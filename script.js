@@ -177,6 +177,23 @@ function notebookLinks(path) {
   };
 }
 
+const interactiveLabs = {
+  'module_1/03_bisection_method.ipynb': 'bisection',
+  'module_1/04_fixed_point_cobwebs.ipynb': 'fixed',
+  'module_1/05_newton_method.ipynb': 'newton',
+  'module_1/06_order_of_convergence.ipynb': 'newton',
+  'module_2/01_lagrange_interpolation.ipynb': 'interp',
+  'module_2/02_lip_vs_taylor.ipynb': 'interp',
+  'module_2/06_numerical_differentiation.ipynb': 'diff',
+  'module_2/07_riemann_sums.ipynb': 'quad',
+  'module_2/08_trapezoidal_simpson.ipynb': 'quad',
+  'module_2/09_chebyshev_interpolation.ipynb': 'interp',
+  'module_3/01_direction_fields_autonomous_odes.ipynb': 'slope',
+  'module_3/02_euler_method.ipynb': 'euler',
+  'module_3/03_euler_error.ipynb': 'euler',
+  'module_3/05_rk2_rk3.ipynb': 'euler',
+  'module_3/06_rk4.ipynb': 'euler',
+};
 function makeResourceCard(resource) {
   const links = notebookLinks(resource.path);
   const card = document.createElement('article');
@@ -190,6 +207,7 @@ function makeResourceCard(resource) {
     <h3>${resource.title}</h3>
     <p>${resource.description}</p>
     <div class="notebook-actions">
+      ${interactiveLabs[resource.path] ? `<a href="labs/#${interactiveLabs[resource.path]}">Interactive lab</a>` : ""}
       <a href="${links.github}">View on GitHub</a>
       <a href="${links.colab}">Run in Colab</a>
       <a href="${links.binder}">Launch Binder</a>
