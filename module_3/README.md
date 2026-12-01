@@ -6,7 +6,7 @@ Module 3 begins with the theory that makes an initial-value problem meaningful, 
 
 ## Interactive numerical labs
 
-[Adaptive RK2(3)](https://mathguy-uf.github.io/MAD4401/labs/#adaptive) · [Slope-field sketching](https://mathguy-uf.github.io/MAD4401/labs/#slope) · [Euler and higher-order methods](https://mathguy-uf.github.io/MAD4401/labs/#euler)
+[Existence and uniqueness](https://mathguy-uf.github.io/MAD4401/labs/#unique) · [Taylor/RK step geometry](https://mathguy-uf.github.io/MAD4401/labs/#stages) · [Adaptive RK2(3)](https://mathguy-uf.github.io/MAD4401/labs/#adaptive) · [Slope-field sketching](https://mathguy-uf.github.io/MAD4401/labs/#slope) · [Euler and higher-order methods](https://mathguy-uf.github.io/MAD4401/labs/#euler)
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
