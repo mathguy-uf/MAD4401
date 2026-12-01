@@ -1,24 +1,31 @@
 <!doctype html>
 <html lang="en">
-<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Numerical Labs | MAD 4401</title><link rel="stylesheet" href="../style.css"><link rel="stylesheet" href="labs.css"><script src="labs.js" defer></script></head>
-<body><a class="skip-link" href="#main">Skip to main content</a>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#010502"><title>Numerical Labs | MAD 4401</title><link rel="stylesheet" href="../style.css?v=2.1.0"><link rel="stylesheet" href="labs.css?v=2"><script src="labs.js?v=2" defer></script><script src="engagement.js?v=1" defer></script></head>
+<body><a class="skip-link" href="#lesson">Skip to experiment</a>
 <main class="page-shell lab" id="main">
-<p><a href="../">← Course home</a> · <a href="../review/">Final review</a></p>
+<header class="lab-header">
+<p><a href="../">← Course home</a> · <a href="../review/">Exam review</a></p>
 <p class="section-kicker">MAD 4401 / EXPERIMENTAL NUMERICAL ANALYSIS</p>
 <h1>Numerical labs</h1>
-<p>Predict → experiment → explain. Connect the symbolic, graphical, numerical and verbal representations of each method. No Python installation or account needed. Use the linked notebooks for derivations and implementation.</p>
-<noscript>These interactive labs require JavaScript. The <a href="../">course homepage</a> links to the original notebooks.</noscript>
-<nav aria-label="Select lab" id="lab-nav"></nav>
-<section id="lesson" aria-labelledby="lab-title">
-<h2 id="lab-title"></h2><p id="intro"></p>
-<div class="lab-panel"><h3>1. Symbolic representation</h3><p id="formula" class="formula"></p></div>
-<div class="lab-panel"><h3>Predict first</h3><p id="predict"></p><details><summary>Reveal explanation after experimenting</summary><p id="explain"></p></details></div>
+<p>Predict → experiment → explain → check. Each short activity links a formula, graph, numerical table and your reasoning. Python is optional.</p>
+<noscript>These labs require JavaScript. The <a href="../">course homepage</a> links to original lessons.</noscript>
+</header>
+<div class="lab-selector"><label for="lab-select">Choose a lesson</label><select id="lab-select"></select>
+<p id="lab-progress" aria-live="polite"></p><details class="lab-directory"><summary>Browse all labs by module</summary><nav aria-label="All labs" id="lab-nav"></nav></details></div>
+<section id="lesson" aria-labelledby="lab-title" tabindex="-1">
+<p class="section-kicker" id="lesson-position"></p><h2 id="lab-title" tabindex="-1"></h2><p id="intro"></p>
+<div class="lab-panel mission"><h3>Learning target</h3><p id="target"></p><h3>01 / Predict</h3><p id="predict"></p><label for="prediction">Your prediction (optional)</label><textarea id="prediction" rows="2" placeholder="I expect … because …"></textarea></div>
+<div class="lab-panel"><h3>02 / Experiment</h3><p id="mission"></p><p class="formula" id="formula"></p><button id="reset-lab" type="button">Reset experiment</button>
+<div id="controls" class="control-grid"></div>
 <div class="lab-grid">
-<div class="lab-panel"><h3>2. Graphical representation</h3><div id="controls"></div><div id="graph"></div><p id="legend"></p><p id="graph-description"></p><div id="sketch-tools" hidden></div></div>
-<div class="lab-panel"><h3>3. Numerical representation</h3><p id="result" role="status"></p><div class="table-scroll" tabindex="0" role="region" aria-label="Numerical results"><table id="data"><caption id="table-caption">Computed values</caption><thead></thead><tbody></tbody></table></div></div>
-</div>
-<div class="lab-panel"><h3>4. Verbal representation</h3><p id="reflect"></p><label for="reflection">Your explanation (not submitted or saved)</label><textarea id="reflection" rows="3"></textarea></div>
-<div class="lab-panel"><h3>Python and mathematical details</h3><p>Use the original lesson notebooks separately from the experiment.</p><div id="sources"></div></div>
+<div class="lab-panel plot-panel"><h4>Graph</h4><div id="graph"></div><p id="legend"></p><p id="graph-description"></p><div id="sketch-tools" hidden></div></div>
+<div class="lab-panel data-panel"><h4>Numerical evidence</h4><p id="result" role="status"></p><details open class="data-details"><summary>Computed values</summary><div class="table-scroll" tabindex="0" role="region" aria-label="Numerical results"><table id="data"><caption id="table-caption">Computed values</caption><thead></thead><tbody></tbody></table></div></details></div>
+</div></div>
+<div class="lab-panel"><h3>03 / Explain</h3><p id="reflect"></p><label for="reflection">Your mathematical explanation (optional)</label><textarea id="reflection" rows="3" placeholder="The graph shows … The numbers confirm … The formula explains …"></textarea><details id="explanation"><summary>Compare with the mathematical explanation</summary><p id="explain"></p></details></div>
+<div class="lab-panel checkpoint"><h3>04 / Check your understanding</h3><fieldset id="quiz"><legend id="quiz-question"></legend><div id="quiz-options"></div></fieldset><button id="check-answer" type="button">Check answer</button><p id="quiz-feedback" role="status"></p><button id="mark-complete" type="button">Mark lab complete</button><p class="note">Optional, not graded. Only completion and last lab are stored locally; your written responses are not saved or sent.</p></div>
+<div class="lab-panel"><h3>05 / Connect to the course</h3><p>Now read the derivation or run the corresponding Python notebook. The browser lab is an exploration, not a replacement for proof or hand computation.</p><div id="sources"></div></div>
+<nav class="lesson-pager" aria-label="Adjacent labs"><a id="prev-lab" href="#">← Previous lab</a><a id="next-lab" href="#">Next lab →</a></nav>
+<p><button id="clear-progress" type="button">Clear local lab progress</button></p>
 </section>
 <footer><p>University of Florida · MAD 4401 · Numerical Analysis</p></footer>
 </main></body></html>
