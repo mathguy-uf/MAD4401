@@ -6,6 +6,14 @@ Module 2 develops methods for approximating functions, data, derivatives, and in
 
 The presentation uses **Eric Sullivan, _Numerical Methods: An Inquiry-Based Approach with Python_** for the computational viewpoint, together with **Leon Q. Brin, _Tea Time Numerical Analysis_** and **Burden & Faires, _Numerical Analysis_** for standard interpolation formulas, notation, and error analysis.
 
+## Interactive numerical labs
+
+[Interpolation table builder](https://mathguy-uf.github.io/MAD4401/labs/#tables) · [Least-squares residuals](https://mathguy-uf.github.io/MAD4401/labs/#least) · [Interpolation and Chebyshev nodes](https://mathguy-uf.github.io/MAD4401/labs/#interp) · [Differentiation](https://mathguy-uf.github.io/MAD4401/labs/#diff) · [Quadrature](https://mathguy-uf.github.io/MAD4401/labs/#quad)
+
+Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
+
+**Independent practice:** [Hand calculations](https://mathguy-uf.github.io/MAD4401/practice/?topic=divided#calculation) · [Find the mistake](https://mathguy-uf.github.io/MAD4401/practice/?topic=divided#debug) · [Convergence](https://mathguy-uf.github.io/MAD4401/practice/#convergence)
+
 ## Start here
 
 | Section | Topic | View | Run in Colab | Launch JupyterLab |

@@ -1,0 +1,17 @@
+"use strict";
+const assert=require("node:assert/strict"),M=require("./models.js");
+let seed=4401;
+function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;}
+let count=0;
+for(const id of Object.keys(M.topics)){for(let j=0;j<200;j++){const p=M.problem(id,rng);assert.equal(p.fields.length,p.answers.length);assert.ok(p.answers.every(Number.isFinite));assert.ok(p.steps.length);for(const a of p.answers){assert.ok(M.close(M.numericAnswer(String(a)),a));assert.ok(!M.close(a+Math.max(1,Math.abs(a)),a));}count++;}}
+let errors=0;for(const id of ["newton","bisection","divided","simpson","euler","heun","lte"]){for(let j=0;j<200;j++){const p=M.errorCase(id,rng);assert.deepEqual(p.lines.map((x,i)=>x===p.correct[i]?null:i).filter(x=>x!==null),[p.index]);errors++;}}
+for(let i=0;i<M.phaseCases.length;i++){const p=M.phase(i);p.roots.forEach((r,j)=>{assert.ok(p.f(r)===0);const l=Math.sign(p.f(r-.01)),u=Math.sign(p.f(r+.01));assert.equal(l,p.signs[j]);assert.equal(u,p.signs[j+1]);assert.equal(p.types[j],l===u?"semistable":l>0?"stable":"unstable");assert.equal(p.sides[j],l!==u?"":l>0?"attracts from below; repels above":"repels below; attracts from above");});}
+assert.deepEqual(M.phase(2).types,["unstable","stable","semistable"]);
+const near=(x,y,t=1e-10)=>assert.ok(Math.abs(x-y)<=t, x+" vs "+y);
+const zero=()=>0;const p=id=>M.problem(id,zero).answers;
+assert.deepEqual(p("bisection"),[2.5,2,2.5]);near(p("newton")[0],1.5);assert.deepEqual(p("fixed"),[1,1]);near(p("errors")[0],.1);near(p("errors")[1],.1/11);
+assert.deepEqual(p("divided"),[1,5.5,1.5]);near(p("neville")[0],1.125);near(p("least")[0],5/6);near(p("least")[1],1.5);near(p("difference")[0],4.0625);near(p("simpson")[0],14/3);near(p("trap")[0],4.75);
+near(p("euler")[0],1.25);near(p("heun")[0],1.3125);near(p("taylor")[0],1.3125);near(p("rk4")[0],1.3180338541666667);assert.deepEqual(p("lte"),[.0625,.25]);
+for(const method of Object.keys(M.convergenceMethods)){const c=M.convergence(method);near(c.rows[4].order,c.order,.08);for(let k=0;k<4;k++){const q=M.convergence(method,k);assert.equal(q.rows.length,9);q.rows.forEach((r,i)=>{assert.ok(Number.isFinite(r.error));near(r.error,Math.abs(r.exact-r.approx));if(i&&r.order!==null)near(r.order,Math.log(q.rows[i-1].error/r.error)/Math.log(2));});}}
+assert.equal(M.numericAnswer(" 7/12 "),7/12);assert.equal(M.numericAnswer("−3.2e-2"),-.032);for(const bad of ["","1/0","3+4","Infinity","2abc"])assert.ok(Number.isNaN(M.numericAnswer(bad)));
+console.log({generatedCalculations:count,generatedErrorCases:errors,phaseEquations:M.phaseCases.length,convergenceWindows:28,knownAnswerChecks:15});

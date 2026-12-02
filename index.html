@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#010502">
   <meta name="description" content="MAD 4401 Numerical Analysis course resources: approximation, floating-point arithmetic, root finding, interpolation, numerical calculus, and numerical ODE methods.">
   <title>MAD 4401 | Numerical Analysis</title>
-  <link rel="stylesheet" href="style.css?v=2.0.0">
+  <link rel="stylesheet" href="style.css?v=2.1.0">
 </head>
 <body>
   <a class="skip-link" href="#main-content">Skip to main content</a>
@@ -31,6 +31,8 @@
         <a href="#module-1">Module 1</a>
         <a href="#module-2">Module 2</a>
         <a href="#module-3">Module 3</a>
+        <a href="labs/">Numerical labs</a>
+        <a href="practice/">Practice terminal</a>
         <a href="#github">Using GitHub</a>
         <a
           class="nav-github"
@@ -46,21 +48,12 @@
         <div class="hero-copy">
           <p class="eyebrow">UNIVERSITY OF FLORIDA · MAD 4401</p>
           <h1>Numerical Analysis <span>with Python</span></h1>
-          <p class="hero-lead">
-            Understand approximation and error, build numerical methods from
-            mathematical ideas, and use computation to see how the algorithms
-            actually behave.
-          </p>
+          <p class="hero-lead">Learn why numerical methods work, when they fail, and how to measure their error. Start with an experiment, then connect the geometry to the mathematics and Python.</p>
           <div class="hero-actions">
-            <a class="button button-primary" href="#modules">
-              Explore the modules
-            </a>
-            <a class="button button-secondary" href="#github">
-              New to GitHub?
-            </a>
-            <a class="button button-secondary" href="review/">
-              Final exam review
-            </a>
+            <a class="button button-primary" href="#modules">Choose a lesson</a>
+            <a class="button button-secondary" href="labs/">Open numerical labs</a>
+            <a class="button button-secondary" href="practice/">Practice &amp; self-check</a>
+            <a class="button button-secondary" href="review/">Exam review</a>
           </div>
           <p class="section-kicker">QUICK JUMP BY TOPIC</p>
           <div class="hero-tags" aria-label="Quick navigation by course topic">
@@ -82,21 +75,19 @@
           </div>
         </div>
 
-        <aside class="code-card" aria-label="Numerical analysis idea">
-          <div class="code-card-top">
-            <span></span><span></span><span></span>
+        <aside class="code-card learning-terminal" aria-labelledby="terminal-heading">
+          <div class="code-card-top"><span></span><span></span><span></span></div>
+          <div class="terminal-learning">
+            <p class="section-kicker">] READY. CHOOSE YOUR TASK</p>
+            <h2 id="terminal-heading">Your study session</h2>
+            <ol>
+              <li><strong>Predict.</strong> What should happen, and why?</li>
+              <li><strong>Experiment.</strong> Change a parameter and inspect the graph and table.</li>
+              <li><strong>Explain.</strong> Connect what you see to a theorem or error formula.</li>
+              <li><strong>Practice.</strong> Check your understanding, then read or run Python.</li>
+            </ol>
+            <a href="labs/#bisection">Try a first experiment →</a>
           </div>
-          <pre><code><span class="code-comment"># numerical analysis</span>
-problem = <span class="code-string">"solve what exact formulas cannot"</span>
-
-approximation = choose_method(problem)
-result = approximation.compute()
-error = estimate_error(result)
-
-<span class="code-keyword">if</span> error &lt; tolerance:
-    explain(result)
-<span class="code-keyword">else</span>:
-    improve_method()</code></pre>
         </aside>
       </div>
     </section>
@@ -104,23 +95,14 @@ error = estimate_error(result)
     <section class="current-section" aria-labelledby="current-title">
       <div class="page-shell">
         <div class="current-card">
-          <div class="current-badge">COURSE REPOSITORY</div>
+          <div class="current-badge">LEARNING PATH</div>
           <div class="current-main">
-            <div>
-              <p class="section-kicker">ALL THREE MODULES ARE AVAILABLE</p>
-              <h2 id="current-title">Learn it, run it, compare it.</h2>
-              <p>
-                Every module has a guided landing page, executable notebooks,
-                saved output, and direct links to GitHub, Google Colab, and
-                Binder/JupyterLab.
-              </p>
+            <div><p class="section-kicker">LEARN · EXPERIMENT · CHECK</p>
+              <h2 id="current-title">Start where you are.</h2>
+              <p>New topic? Read the lesson and try its lab. Reviewing? Test yourself before opening the worked solutions. No account or Python setup is needed for the labs.</p>
+              <p id="course-progress" aria-live="polite">Optional lab completion is stored only in this browser.</p>
             </div>
-            <div class="current-actions">
-              <span class="status-pill">Ready to use</span>
-              <a class="button button-primary" href="#modules">
-                Choose a module
-              </a>
-            </div>
+            <div class="current-actions"><a class="button button-primary" id="resume-lab" href="labs/">Open labs</a><a href="#github">Python setup and Git guide</a></div>
           </div>
         </div>
       </div>
@@ -129,11 +111,9 @@ error = estimate_error(result)
     <section class="pathways page-shell" id="modules" aria-labelledby="pathways-title">
       <div class="section-heading centered-heading">
         <p class="section-kicker">CHOOSE WHERE YOU NEED TO GO</p>
-        <h2 id="pathways-title">Use the course, not the file tree.</h2>
+        <h2 id="pathways-title">Choose your mathematical topic.</h2>
         <p>
-          The repository is organized around the three course modules. Start
-          with the mathematics you are studying, then use the notebooks to
-          experiment with the methods.
+          Each module connects the mathematical ideas, a browser experiment, and the original Python notebook. Choose the topic you need; no need to work through every lab in order.
         </p>
       </div>
 
@@ -204,7 +184,7 @@ error = estimate_error(result)
             href="https://github.com/mathguy-uf/MAD4401/blob/main/module_1/README.md"
           >Module 1 guide</a>
         </div>
-        <div class="resource-grid three-column" id="module1Resources"></div>
+        <div class="resource-grid three-column" id="module1Resources"></div><noscript><p>JavaScript is off. <a href="https://github.com/mathguy-uf/MAD4401/blob/main/module_1/README.md">Open the Module 1 lesson list.</a></p></noscript>
       </div>
     </section>
 
@@ -228,7 +208,7 @@ error = estimate_error(result)
             href="https://github.com/mathguy-uf/MAD4401/blob/main/module_2/README.md"
           >Module 2 guide</a>
         </div>
-        <div class="resource-grid" id="module2Resources"></div>
+        <div class="resource-grid" id="module2Resources"></div><noscript><p>JavaScript is off. <a href="https://github.com/mathguy-uf/MAD4401/blob/main/module_2/README.md">Open the Module 2 lesson list.</a></p></noscript>
       </div>
     </section>
 
@@ -259,7 +239,7 @@ error = estimate_error(result)
           <a href="https://github.com/mathguy-uf/MAD4401/blob/main/module_3/notes/M12_RK_Geometric_Introduction.tex">LaTeX source</a>.
           From Improved Euler and RK2 weights to the four stages of RK4.
         </p>
-        <div class="resource-grid" id="module3Resources"></div>
+        <div class="resource-grid" id="module3Resources"></div><noscript><p>JavaScript is off. <a href="https://github.com/mathguy-uf/MAD4401/blob/main/module_3/README.md">Open the Module 3 lesson list.</a></p></noscript>
       </div>
     </section>
 
@@ -341,7 +321,7 @@ error = estimate_error(result)
     </div>
   </footer>
 
-  <script src="script.js?v=1.0.1"></script>
+  <script src="script.js?v=1.3.0"></script>
 </body>
 </html>
 

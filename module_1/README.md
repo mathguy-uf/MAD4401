@@ -6,6 +6,14 @@ Module 1 develops the mathematical and computational foundations used throughout
 
 The presentation follows **Leon Q. Brin, _Tea Time Numerical Analysis_** and **Burden & Faires, _Numerical Analysis_**. The algorithms use the course notation $p_n$, `TOL`, and iteration histories, and the Python code is written in PEP 8 style.
 
+## Interactive numerical labs
+
+[Finite-digit arithmetic](https://mathguy-uf.github.io/MAD4401/labs/#float) · [Taylor approximation](https://mathguy-uf.github.io/MAD4401/labs/#taylor) · [Bisection](https://mathguy-uf.github.io/MAD4401/labs/#bisection) · [Fixed-point cobwebs](https://mathguy-uf.github.io/MAD4401/labs/#fixed) · [Newton](https://mathguy-uf.github.io/MAD4401/labs/#newton)
+
+Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
+
+**Independent practice:** [Hand calculations](https://mathguy-uf.github.io/MAD4401/practice/?topic=bisection#calculation) · [Find the mistake](https://mathguy-uf.github.io/MAD4401/practice/?topic=bisection#debug) · [Convergence](https://mathguy-uf.github.io/MAD4401/practice/#convergence)
+
 ## Start here
 
 Work through the sections in order. Each notebook can be read on GitHub or run directly in a browser.

@@ -12,6 +12,14 @@ The primary student interface is the GitHub Pages course site:
 
 Students should normally begin there rather than browsing the repository file tree.
 
+## Interactive numerical labs
+
+[Open the browser-based numerical labs](https://mathguy-uf.github.io/MAD4401/labs/) to predict, experiment, inspect numerical tables, and explain results before opening Python. Each lab connects the Rule of Four representations.
+
+## Active practice terminal
+
+[Open the Practice Terminal](https://mathguy-uf.github.io/MAD4401/practice/) for phase-line classification, randomized hand calculations, error diagnosis and log-log convergence experiments. All activities are ungraded and run in the browser.
+
 ## Final exam review
 
 [Open the cumulative final exam review](https://mathguy-uf.github.io/MAD4401/review/) for a topic map,

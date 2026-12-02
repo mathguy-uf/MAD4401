@@ -177,6 +177,45 @@ function notebookLinks(path) {
   };
 }
 
+const interactiveLabs = {
+  'module_1/02_floating_point_and_error.ipynb': 'float',
+  'module_3/00_ivp_foundations.ipynb': 'unique',
+  'module_3/04_taylor_methods.ipynb': 'stages',
+  'module_1/01_taylor_series.ipynb': 'taylor',
+  'module_2/03_newton_divided_differences.ipynb': 'tables',
+  'module_2/04_neville_method.ipynb': 'tables',
+  'module_2/05_least_squares_best_fit.ipynb': 'least',
+  'module_3/07_rk23_and_method_comparison.ipynb': 'adaptive',
+  'module_1/03_bisection_method.ipynb': 'bisection',
+  'module_1/04_fixed_point_cobwebs.ipynb': 'fixed',
+  'module_1/05_newton_method.ipynb': 'newton',
+  'module_1/06_order_of_convergence.ipynb': 'newton',
+  'module_2/01_lagrange_interpolation.ipynb': 'interp',
+  'module_2/02_lip_vs_taylor.ipynb': 'interp',
+  'module_2/06_numerical_differentiation.ipynb': 'diff',
+  'module_2/07_riemann_sums.ipynb': 'quad',
+  'module_2/08_trapezoidal_simpson.ipynb': 'quad',
+  'module_2/09_chebyshev_interpolation.ipynb': 'interp',
+  'module_3/01_direction_fields_autonomous_odes.ipynb': 'slope',
+  'module_3/02_euler_method.ipynb': 'euler',
+  'module_3/03_euler_error.ipynb': 'euler',
+  'module_3/05_rk2_rk3.ipynb': 'stages',
+  'module_3/06_rk4.ipynb': 'stages',
+};
+const practiceLinks = {
+  bisection: ['calculation','debug'], newton: ['calculation','debug'], fixed: ['calculation'], float: ['calculation'], tables: ['calculation','debug'], least: ['calculation'], diff: ['calculation','convergence'], quad: ['calculation','debug','convergence'], slope: ['phase'], unique: ['phase'], euler: ['calculation','debug','convergence'], stages: ['calculation','debug','convergence']
+};
+const practiceNames = {phase:'Classify equilibria',calculation:'Hand calculation',debug:'Find the mistake',convergence:'Measure convergence'};
+const topicByNotebook = {
+ 'module_1/02_floating_point_and_error.ipynb':'errors','module_1/03_bisection_method.ipynb':'bisection','module_1/04_fixed_point_cobwebs.ipynb':'fixed','module_1/05_newton_method.ipynb':'newton',
+ 'module_2/03_newton_divided_differences.ipynb':'divided','module_2/04_neville_method.ipynb':'neville','module_2/05_least_squares_best_fit.ipynb':'least','module_2/06_numerical_differentiation.ipynb':'difference','module_2/08_trapezoidal_simpson.ipynb':'simpson',
+ 'module_3/02_euler_method.ipynb':'euler','module_3/03_euler_error.ipynb':'lte','module_3/04_taylor_methods.ipynb':'taylor','module_3/05_rk2_rk3.ipynb':'heun','module_3/06_rk4.ipynb':'rk4'
+};
+function practiceActions(resource) {
+  const lab=interactiveLabs[resource.path],topic=topicByNotebook[resource.path];
+  const modes=(practiceLinks[lab]||[]).filter(mode=>mode!=='calculation'||topic).filter(mode=>mode!=='debug'||['newton','bisection','divided','simpson','euler','heun','lte'].includes(topic)).filter(mode=>mode!=='convergence'||['difference','simpson','trap','euler','lte','heun','rk4'].includes(topic));
+  return modes.map(mode=>'<a href="practice/'+(topic?'?topic='+topic:'')+'#'+mode+'">'+practiceNames[mode]+'</a>').join('');
+}
 function makeResourceCard(resource) {
   const links = notebookLinks(resource.path);
   const card = document.createElement('article');
@@ -185,15 +224,19 @@ function makeResourceCard(resource) {
   card.innerHTML = `
     <div class="resource-top">
       <span class="chapter">${resource.number}</span>
-      <span class="available-label">Available</span>
+      <span class="available-label">LESSON</span>
     </div>
     <h3>${resource.title}</h3>
     <p>${resource.description}</p>
-    <div class="notebook-actions">
-      <a href="${links.github}">View on GitHub</a>
-      <a href="${links.colab}">Run in Colab</a>
-      <a href="${links.binder}">Launch Binder</a>
+    <div class="notebook-actions lesson-actions">
+      ${interactiveLabs[resource.path] ? `<a class="lesson-primary" href="labs/#${interactiveLabs[resource.path]}">Explore &amp; check understanding →</a>` : ""}
+      <a href="${links.github}">Read lesson &amp; code</a>
     </div>
+    ${practiceActions(resource) ? `<details class="run-options"><summary>Practice independently</summary><div class="notebook-actions">${practiceActions(resource)}</div></details>` : ""}
+    <details class="run-options"><summary>Run Python (optional)</summary>
+      <div class="notebook-actions"><a href="${links.colab}">Google Colab</a>
+      <a href="${links.binder}">Binder / JupyterLab</a></div>
+    </details>
   `;
 
   return card;
@@ -211,3 +254,16 @@ Object.entries(courseModules).forEach(([containerId, resources]) => {
   });
 });
 
+
+try {
+  const state = JSON.parse(localStorage.getItem("mad4401-lab-progress-v1") || "{}");
+  const valid = [...new Set(Object.values(interactiveLabs))];
+  const done = Array.isArray(state.done) ? valid.filter(id => state.done.includes(id)) : [];
+  const progress = document.getElementById("course-progress");
+  const resume = document.getElementById("resume-lab");
+  if (progress) progress.textContent = done.length + " of " + valid.length + " labs marked complete in this browser (optional, not graded).";
+  if (resume && valid.includes(state.last)) {
+    resume.href = "labs/#" + state.last;
+    resume.textContent = "Resume last lab →";
+  }
+} catch (_) { /* Optional local storage is unavailable. */ }
