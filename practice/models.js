@@ -49,7 +49,14 @@ function problem(id,r=Math.random){const I=(a,b)=>integer(a,b,r),a=I(1,4),b=I(1,
  case "lte":{const H=pick([.25,.5],r),exact=a*(1+H+H*H),w=a*(1+H),def=exact-w;return {prompt:"For y′=a(1+2t) with a="+a+", y(0)="+a+", h="+H+", the exact solution is y(t)=a(1+t+t²). Find the signed one-step LTE (exact minus Euler) and normalized LTE.",fields:["One-step LTE","Normalized LTE"],answers:[def,def/H],hint:"Start at the exact initial value; normalize by dividing the one-step defect by h.",steps:["Euler w₁="+fmt(w)+", exact y(h)="+fmt(exact),"One-step LTE="+fmt(def),"Normalized LTE="+fmt(def/H)]};}
  default:throw Error("unknown topic "+id);
  }}
-function errorCase(id,r=Math.random){const a=integer(2,5,r),b=integer(1,4,r),h=pick([.25,.5],r),mk=(prompt,correct,bad,index,why)=>({prompt,lines:correct.map((x,i)=>i===index?bad:x),correct,index,why});
+function errorCase(id,r=Math.random){const a=integer(2,5,r),b=integer(1,4,r),h=pick([.25,.5],r),mk=(prompt,correct,bad,index,why)=>{
+ const alternatives=[[index,bad,why]];
+ // Inject a different incorrect numerical statement when possible.
+ // The unaffected lines remain independent correct checks.
+ for(let i=0;i<correct.length;i++){if(i===index)continue;const match=correct[i].match(/=([-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)$/i);
+  if(match){const value=Number(match[1]);if(Number.isFinite(value)){const wrong=correct[i].slice(0,-match[1].length)+fmt(value+1);alternatives.push([i,wrong,"Recompute this quantity using the stated data and method. The correct line is: "+correct[i]+"."]);}}}
+ const [j,replacement,explanation]=pick(alternatives,r);return{prompt,lines:correct.map((x,i)=>i===j?replacement:x),correct,index:j,why:explanation};
+ };
  switch(id){
  case "newton":{const p=a,c=b,pf=p*p-c,d=2*p;return mk("One Newton step for f(x)=x²−"+c+", p₀="+p+".",["f(p₀)="+pf,"f′(p₀)="+d,"p₁=p₀−f(p₀)/f′(p₀)","p₁="+p+"−"+pf+"/"+d+"="+fmt(p-pf/d)],pick(["f′(p₀)="+p,"f′(p₀)="+(d+1)],r),1,"Differentiate x² to get 2x. The correct derivative is "+d+". Later lines are independent checks using correct values.");}
  case "bisection":{const k=a,c=k*k+k,m=k+.5;return mk("One bisection step for x²−"+c+" on ["+k+","+(k+1)+"].",["f(a)="+(-k)+", f(b)="+(k+1),"p₁="+m,"f(p₁)=0.25 > 0","Retain ["+k+","+m+"]"],"Retain ["+m+","+(k+1)+"]",3,"The left endpoint has negative function value and the midpoint has positive value. Retain the sign-changing left half.");}
