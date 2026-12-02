@@ -12,6 +12,8 @@ The presentation uses **Eric Sullivan, _Numerical Methods: An Inquiry-Based Appr
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
+**Independent practice:** [Hand calculations](https://mathguy-uf.github.io/MAD4401/practice/?topic=divided#calculation) · [Find the mistake](https://mathguy-uf.github.io/MAD4401/practice/?topic=divided#debug) · [Convergence](https://mathguy-uf.github.io/MAD4401/practice/#convergence)
+
 ## Start here
 
 | Section | Topic | View | Run in Colab | Launch JupyterLab |
