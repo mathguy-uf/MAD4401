@@ -13,7 +13,7 @@ const tell=(node,ok,msg)=>{node.dataset.state=ok?"correct":"retry";node.textCont
 const list=(steps)=>append(el("ol",{class:"work"}),...steps.map(s=>el("li",{},s)));
 const details=(title,content)=>{const d=el("details",{class:"solution"});d.append(el("summary",{},title),content);return d;};
 const labLink=(id,title="Review the guided lab →")=>el("a",{href:"../labs/#"+id},title);
-const titles={phase:["Phase-line laboratory","Determine signs and classify equilibria as stable, unstable or semistable. Explain the direction of motion on both sides."],calculation:["Randomized hand calculations","Calculate on paper first, then enter your answer. Each topic generates fresh small-number examples."],debug:["Find the mistake","Find the first incorrect line in a worked calculation. Later lines are independent checks using correct quantities, so only one line is deliberately wrong."],convergence:["Convergence-order laboratory","Estimate the observed order from errors at two step sizes, then interpret the log-log slope and the limits of asymptotic reasoning."]};
+const titles={phase:["Phase-line laboratory","Determine signs and classify equilibria as stable, unstable or semistable. Explain the direction of motion on both sides."],calculation:["Randomized hand calculations","Calculate on paper first, then enter your answer. Each topic generates fresh small-number examples."],debug:["Find the mistake","Read a complete student solution. Identify the first incorrect step, even if its error carries through the later calculations."],convergence:["Convergence-order laboratory","Estimate the observed order from errors at two step sizes, then interpret the log-log slope and the limits of asymptotic reasoning."]};
 const requestedTopic=new URLSearchParams(location.search).get("topic");
 const supportedDebug=["newton","bisection","divided","simpson","euler","heun","lte"];
 const convergenceAliases={difference:"Centered",simpson:"Simpson",trap:"Trapezoid",euler:"Euler",lte:"Euler",heun:"Heun",rk4:"RK4"};
@@ -36,12 +36,29 @@ function calculation(){const p=M.problem(calcTopic),toolbar=el("div",{class:"too
  const check=()=>{const flags=fields.map((x,i)=>M.close(M.numericAnswer(x.value),p.answers[i]));tell(out,flags.every(Boolean),flags.every(Boolean)?"Correct. All requested values match. Try another problem without the hint.":flags.map((ok,i)=>p.fields[i]+": "+(ok?"correct":"check your calculation or input format")).join("\n"));};
  box.append(button("Check calculations",check),out,details("Hint",para(p.hint)),details("Worked solution",list(p.steps)),labLink(M.topics[calcTopic][2]));fields.forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")check();}));root.append(box);}
 const debugTopics=supportedDebug;
-function debug(){const p=M.errorCase(debugTopic),toolbar=el("div",{class:"toolbar"}),sel=choice(debugTopics.map(k=>[k,"M"+M.topics[k][0]+" · "+M.topics[k][1]]));sel.value=debugTopic;sel.addEventListener("change",()=>{debugTopic=sel.value;render();});toolbar.append(label("Choose a topic",sel),button("New worked example",render));root.append(toolbar);
- const box=panel(),fieldset=el("fieldset"),out=feedback(),radios=[];fieldset.append(el("legend",{},"Which line is the first incorrect statement?"));
- p.lines.forEach((line,i)=>{const radio=el("input",{type:"radio",name:"debug-line",value:i});radios.push(radio);fieldset.append(label("Line "+(i+1)+": "+line,radio,"answer-option"));});
- // Put each radio before its label text for consistent scan order.
- for(const option of fieldset.querySelectorAll("label"))option.prepend(option.lastChild);
- const why=el("textarea",{rows:3,placeholder:"The mistake is … because …"});box.append(el("h3",{},"01 / Diagnose"),para(p.prompt,"task-copy"),para("One line is deliberately wrong. Later statements use the correct quantities independently; do not assume the mistake is propagated."),fieldset,label("Explain your reasoning (optional)",why),button("Check diagnosis",()=>{const i=radios.findIndex(r=>r.checked);if(i<0){tell(out,false,"Choose a line first.");return;}tell(out,i===p.index,i===p.index?"Correct. "+p.why:i<p.index?"This earlier line is correct. Verify it, then keep going.":"There is an earlier incorrect statement. Recheck the preceding lines.");}),out,details("Corrected calculation and explanation",append(el("div"),para(p.why),list(p.correct))),labLink(M.topics[debugTopic][2]));root.append(box);}
+function debug(){
+ const p=M.errorCase(debugTopic),toolbar=el("div",{class:"toolbar"}),sel=choice(debugTopics.map(k=>[k,"M"+M.topics[k][0]+" · "+M.topics[k][1]]));sel.value=debugTopic;sel.addEventListener("change",()=>{debugTopic=sel.value;render();});toolbar.append(label("Choose a topic",sel),button("New worked example",render));root.append(toolbar);
+ const box=panel(),fieldset=el("fieldset",{class:"student-work"}),out=feedback(),radios=[],steps=[];
+ box.append(el("h3",{},"01 / Problem"),para(p.prompt,"task-copy"),el("h3",{},"02 / Student's written solution"),para("Read the formulas, substitutions and calculations in order. A single original mistake may affect the remaining work. Select the first step where the student's mathematics becomes incorrect."));
+ fieldset.append(el("legend",{},"Select the first incorrect step"));
+ p.lines.forEach((line,i)=>{
+  const radio=el("input",{type:"radio",name:"debug-line",value:i}),row=el("label",{class:"answer-option worked-step"}),body=el("span",{class:"step-body"});
+  body.append(el("strong",{class:"step-number"},"STEP "+(i+1)),el("span",{class:"step-math"},line));
+  row.append(radio,body);radios.push(radio);steps.push(row);fieldset.append(row);
+  radio.addEventListener("change",()=>{steps.forEach(x=>{delete x.dataset.diagnosis;});out.textContent="";});
+ });
+ const why=el("textarea",{rows:3,placeholder:"The mistake is … because …"}),solution=el("div"),corrected=el("ol",{class:"work corrected-work"});
+ p.correct.forEach(line=>corrected.append(el("li",{class:"step-math"},line)));
+ solution.append(para("First incorrect step: "+(p.index+1)+". "+p.why),corrected);
+ const reveal=details("Reveal the complete corrected solution",solution);
+ const check=button("Check diagnosis",()=>{
+  const i=radios.findIndex(r=>r.checked);if(i<0){tell(out,false,"Select the first incorrect step.");return;}
+  steps.forEach(x=>{delete x.dataset.diagnosis;});
+  if(i===p.index){steps[i].dataset.diagnosis="correct";tell(out,true,"Correct — Step "+(i+1)+" is the first error. "+p.why+" Later work may be consistent with the student's incorrect intermediate value. Compare the corrected solution below.");}
+  else{steps[i].dataset.diagnosis="retry";tell(out,false,i<p.index?"This step is correct. Continue checking the work.":"An earlier step contains the original error. Trace the intermediate values backward.");}
+ });
+ box.append(fieldset,el("h3",{},"03 / Explain and check"),label("Explain the mathematical error (optional)",why),check,out,reveal,labLink(M.topics[debugTopic][2]));root.append(box);
+}
 function convPlot(rows,selected,axis){const ns="http://www.w3.org/2000/svg",s=document.createElementNS(ns,"svg");s.setAttribute("viewBox","0 0 620 350");s.setAttribute("role","img");s.setAttribute("aria-label","Log-log plot of absolute error against step size. Numerical values appear in the table.");const create=(tag,a,t)=>{const e=document.createElementNS(ns,tag);for(const [k,v] of Object.entries(a))e.setAttribute(k,v);if(t!==undefined)e.textContent=t;return e;};
  const pts=rows.map((r,i)=>({i,x:Math.log10(r.h),y:r.error>0?Math.log10(r.error):null})),valid=pts.filter(p=>p.y!==null),xmin=axis[0],xmax=axis[1],ymin=axis[2],ymax=axis[3],X=x=>65+520*(x-xmin)/(xmax-xmin),Y=y=>305-275*(y-ymin)/(ymax-ymin);
  for(let i=0;i<=4;i++){const x=xmin+(xmax-xmin)*i/4,y=ymin+(ymax-ymin)*i/4;s.append(create("line",{x1:X(x),x2:X(x),y1:30,y2:305,stroke:"#315b36"}),create("text",{x:X(x),y:325,"text-anchor":"middle"},x.toFixed(2)),create("line",{x1:65,x2:585,y1:Y(y),y2:Y(y),stroke:"#315b36"}),create("text",{x:58,y:Y(y)+4,"text-anchor":"end"},y.toFixed(1)));}
