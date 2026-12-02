@@ -5,7 +5,7 @@ function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;}
 let count=0;
 for(const id of Object.keys(M.topics)){for(let j=0;j<200;j++){const p=M.problem(id,rng);assert.equal(p.fields.length,p.answers.length);assert.ok(p.answers.every(Number.isFinite));assert.ok(p.steps.length);for(const a of p.answers){assert.ok(M.close(M.numericAnswer(String(a)),a));assert.ok(!M.close(a+Math.max(1,Math.abs(a)),a));}count++;}}
 let errors=0;for(const id of ["newton","bisection","divided","simpson","euler","heun","lte"]){for(let j=0;j<200;j++){const p=M.errorCase(id,rng);assert.deepEqual(p.lines.map((x,i)=>x===p.correct[i]?null:i).filter(x=>x!==null),[p.index]);errors++;}}
-for(let i=0;i<M.phaseCases.length;i++){const p=M.phase(i);p.roots.forEach((r,j)=>{assert.equal(p.f(r),0);const l=Math.sign(p.f(r-.01)),u=Math.sign(p.f(r+.01));assert.equal(l,p.signs[j]);assert.equal(u,p.signs[j+1]);assert.equal(p.types[j],l===u?"semistable":l>0?"stable":"unstable");assert.equal(p.sides[j],l!==u?"":l>0?"attracts from below; repels above":"repels below; attracts from above");});}
+for(let i=0;i<M.phaseCases.length;i++){const p=M.phase(i);p.roots.forEach((r,j)=>{assert.ok(p.f(r)===0);const l=Math.sign(p.f(r-.01)),u=Math.sign(p.f(r+.01));assert.equal(l,p.signs[j]);assert.equal(u,p.signs[j+1]);assert.equal(p.types[j],l===u?"semistable":l>0?"stable":"unstable");assert.equal(p.sides[j],l!==u?"":l>0?"attracts from below; repels above":"repels below; attracts from above");});}
 assert.deepEqual(M.phase(2).types,["unstable","stable","semistable"]);
 const near=(x,y,t=1e-10)=>assert.ok(Math.abs(x-y)<=t, x+" vs "+y);
 const zero=()=>0;const p=id=>M.problem(id,zero).answers;
