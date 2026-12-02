@@ -38,3 +38,5 @@
 .lab svg text {font-size:12px;}
 @media(min-width:801px){.lab-grid {grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);}}
 @media(max-width:460px){.lab .plot-panel {padding:.35rem;}.lab .plot-panel h4,.lab .plot-panel p{padding-inline:.25rem;}}
+
+.lab .live-readout{border:1px solid var(--border);padding:.75rem;margin:.6rem 0 1rem;background:#0a190d}.lab .live-readout h4{margin:0;font-size:1rem}.lab .live-readout #result{margin:.3rem 0 .5rem}.lab .diagnostic-panel{scroll-margin-top:1rem}.lab #jump-diagnostic{font-size:.88rem;}
