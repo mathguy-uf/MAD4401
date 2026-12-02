@@ -12,6 +12,8 @@ The presentation follows **Leon Q. Brin, _Tea Time Numerical Analysis_** and **B
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
+**Independent practice:** [Hand calculations](https://mathguy-uf.github.io/MAD4401/practice/?topic=bisection#calculation) · [Find the mistake](https://mathguy-uf.github.io/MAD4401/practice/?topic=bisection#debug) · [Convergence](https://mathguy-uf.github.io/MAD4401/practice/#convergence)
+
 ## Start here
 
 Work through the sections in order. Each notebook can be read on GitHub or run directly in a browser.
