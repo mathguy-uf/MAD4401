@@ -49,8 +49,47 @@ function problem(id,r=Math.random){const I=(a,b)=>integer(a,b,r),a=I(1,4),b=I(1,
  case "lte":{const H=pick([.25,.5],r),exact=a*(1+H+H*H),w=a*(1+H),def=exact-w;return {prompt:"For y′=a(1+2t) with a="+a+", y(0)="+a+", h="+H+", the exact solution is y(t)=a(1+t+t²). Find the signed one-step LTE (exact minus Euler) and normalized LTE.",fields:["One-step LTE","Normalized LTE"],answers:[def,def/H],hint:"Start at the exact initial value; normalize by dividing the one-step defect by h.",steps:["Euler w₁="+fmt(w)+", exact y(h)="+fmt(exact),"One-step LTE="+fmt(def),"Normalized LTE="+fmt(def/H)]};}
  default:throw Error("unknown topic "+id);
  }}
+
+const subs=n=>String(n).replace(/[0-9]/g,c=>"₀₁₂₃₄₅₆₇₈₉"[Number(c)]);
+function odeErrorCase(id,a,b,h,fault){
+ const F=fmt, isEuler=id==="euler",f=(t,y)=>a*t+y;
+ const prompt="Use "+(isEuler?"Euler’s method":"Improved Euler (Heun)")+" to approximate y("+F(h)+"), y("+F(2*h)+"), and y("+F(3*h)+") for y′="+a+"t+y, y(0)="+b+", h="+h+".";
+ function build(bad){
+  const lines=["t₀ = 0, w₀ = "+b+", h = "+h+"\n"+(isEuler?"wₙ₊₁ = wₙ + h f(tₙ,wₙ)":"k₁ = f(tₙ,wₙ), k₂ = f(tₙ+h,wₙ+hk₁)\nwₙ₊₁ = wₙ + (h/2)(k₁+k₂)")],rows=[[0,0,b]];
+  let w=b,older=b,index=-1,why="";
+  for(let n=0;n<3;n++){
+   const i=subs(n),j=subs(n+1),t=n*h,next=(n+1)*h,inject=bad&&n===fault;
+   if(isEuler){
+    const ts=inject&&fault===0?next:t,ys=inject&&fault===1?older:w,k=f(ts,ys),scale=inject&&fault===2?h*h:h;
+    if(inject&&fault<2){index=lines.length;why=fault===0?"The slope must be evaluated at the current time t₀=0, not the next time t₁="+F(h)+".":"The second iteration must use the current approximation w₁="+F(w)+", not the initial value w₀="+b+".";}
+    lines.push("f(t"+i+",w"+i+") = "+a+"("+F(ts)+") + "+F(ys)+" = "+F(k));
+    if(inject&&fault===2){index=lines.length;why="Euler’s recurrence multiplies the slope by h, not h². The previous two iterations are correct.";}
+    const wn=w+scale*k;
+    lines.push("w"+j+" = w"+i+" + "+(inject&&fault===2?"h²":"h")+" f(t"+i+",w"+i+")\n= "+F(w)+" + "+F(scale)+"("+F(k)+")\n= "+F(wn));
+    older=w;w=wn;
+   }else{
+    const k1=f(t,w),H=inject&&fault===0?h/2:h,p=w+H*k1,ys=inject&&fault===1?w:p,k2=f(next,ys),factor=inject&&fault===2?h:h/2;
+    if(inject&&fault===0){index=lines.length;why="Heun’s predictor advances a full step h, not h/2. A midpoint predictor belongs to a different RK2 method.";}
+    lines.push("k₁ = f("+F(t)+","+F(w)+") = "+F(k1)+"\nw* = "+F(w)+" + "+F(H)+"("+F(k1)+") = "+F(p));
+    if(inject&&fault===1){index=lines.length;why="Evaluate k₂ at the predicted endpoint w*, not the current value w₁. The first iteration is correct.";}
+    lines.push("k₂ = f("+F(next)+","+F(ys)+")\n= "+a+"("+F(next)+") + "+F(ys)+" = "+F(k2));
+    if(inject&&fault===2){index=lines.length;why="The two slopes must be averaged: use h/2, not h, multiplying k₁+k₂.";}
+    const wn=w+factor*(k1+k2);
+    lines.push("w"+j+" = w"+i+" + "+(inject&&fault===2?"h":"(h/2)")+"(k₁+k₂)\n= "+F(w)+" + "+F(factor)+"("+F(k1)+" + "+F(k2)+")\n= "+F(wn));
+    older=w;w=wn;
+   }
+   rows.push([n+1,next,w]);
+  }
+  lines.push("Final approximations:\n"+rows.slice(1).map(([n,t,y])=>"y("+F(t)+") ≈ w"+subs(n)+" = "+F(y)).join("\n"));
+  return{lines,rows,index,why,answer:w};
+ }
+ const c=build(false),s=build(true);
+ return{prompt,lines:s.lines,correct:c.lines,index:s.index,why:s.why,studentAnswer:s.answer,correctAnswer:c.answer,studentRows:s.rows,correctRows:c.rows};
+}
+
 function errorCase(id,r=Math.random){
  const a=integer(2,5,r),b=integer(1,4,r),h=pick([.25,.5],r),fault=integer(0,2,r),F=fmt;
+ if(id==='euler'||id==='heun')return odeErrorCase(id,a,b,h,fault);
  // The erroneous calculation carries its own intermediate values forward.
  function generate(bad){
  const e=bad?fault:-1;let prompt,lines,why,answer;
@@ -61,7 +100,7 @@ function errorCase(id,r=Math.random){
  lines=["f[0,1] = (f(1) − f(0))/(1 − 0)\n= ("+y1+" − "+y0+")/"+D0+" = "+F(d0),
  "f[1,3] = (f(3) − f(1))/(3 − 1)\n= ("+y2+" − "+y1+")/"+D1+" = "+F(d1),
  "f[0,1,3] = (f[1,3] − f[0,1])/(3 − "+(e===2?1:0)+")\n= ("+F(d1)+" − "+F(d0)+")/"+D2+" = "+F(d2),
- "Newton coefficients: "+[y0,d0,d2].map(F).join(", ")+"."];
+ "P₂(x) = f(0) + f[0,1]x + f[0,1,3]x(x−1)\n= "+F(y0)+" + "+F(d0)+"x "+(d2<0?"− ":"+ ")+F(Math.abs(d2))+"x(x−1)."];
  why=["The first denominator is 1−0=1, not 2.","The second denominator is 3−1=2, not 3.","For the second divided difference, divide by the distance between the outermost nodes, 3−0=3."][fault];answer=d2;break;}
  case "newton":{
  const p=a,c=b===a*a?3:b,fp=p*p+(e===0?c:-c),d=e===1?p:2*p,sign=e===2?"+":"−",next=p+(e===2?1:-1)*fp/d;
@@ -84,20 +123,6 @@ function errorCase(id,r=Math.random){
  "f₀ = "+b+", f₁ = "+a+"("+F(H)+")²+"+b+" = "+F(y1)+", f₂ = "+a+"("+F(2*H)+")²+"+b+" = "+F(y2)+"\nWeighted sum = f₀ + "+weight+"f₁ + f₂\n= "+F(y0)+" + "+weight+"("+F(y1)+") + "+F(y2)+" = "+F(y0+weight*y1+y2),
  "S = (h/"+D+") × weighted sum\n= ("+F(H)+"/"+D+")("+F(y0+weight*y1+y2)+") = "+F(S),"Integral approximation = "+F(S)+"."];
  why=["Divide the interval length by n=2, not 1.","The Simpson weights are 1,4,1.","The prefactor is h/3, not h/2."][fault];answer=S;break;}
- case "euler":{
- const y=b,t=e===0?h:0,k=a*t+y,H=e===1?h*h:h,sign=e===2?"−":"+",w=y+(e===2?-1:1)*H*k;
- prompt="Use Euler’s method for y′="+a+"t+y, y(0)="+b+", h="+h+". Compute w₁.";
- lines=["w₀ = "+y+", t₀ = "+F(t)+"\nf(t₀,w₀) = "+a+"("+F(t)+") + "+y+" = "+F(k),
- "Increment = "+(e===1?"h²":"h")+"f(t₀,w₀)\n= "+F(H)+"("+F(k)+") = "+F(H*k),
- "w₁ = w₀ "+sign+" increment\n= "+y+" "+sign+" "+F(H*k)+" = "+F(w),"At t₁="+h+", the approximation is w₁="+F(w)+"."];
- why=["Euler uses the given initial time t₀=0, not h.","Multiply the slope by h, not h².","Euler adds the signed increment to the current value."][fault];answer=w;break;}
- case "heun":{
- const k1=b,H=(e===0?.5:1)*h,p=b+H*k1,y=e===1?b:p,k2=a*h+y,D=e===2?1:2,w=b+h*(k1+k2)/D;
- prompt="Use Improved Euler (Heun) for y′="+a+"t+y, y(0)="+b+", h="+h+". Compute w₁.";
- lines=["k₁ = f(0,"+b+") = "+b+"\nPredictor w* = w₀ + "+(e===0?"(h/2)":"h")+"k₁\n= "+b+" + "+F(H)+"("+k1+") = "+F(p),
- "k₂ = f(h,"+(e===1?"w₀":"w*")+")\n= "+a+"("+h+") + "+F(y)+" = "+F(k2),
- "w₁ = w₀ + h(k₁+k₂)/"+D+"\n= "+b+" + "+h+"("+k1+" + "+F(k2)+")/"+D+" = "+F(w),"Thus y("+h+") ≈ "+F(w)+"."];
- why=["Heun predicts the full endpoint using h, not h/2.","Evaluate the second slope at the predicted endpoint w*, not w₀.","Average the slopes by dividing the sum by 2."][fault];answer=w;break;}
  case "lte":{
  const exact=a*(1+h+h*h),H=e===0?h*h:h,w=a+H*a,def=(e===1?-1:1)*(exact-w),tau=e===2?def*h:def/h;
  prompt="For y′="+a+"(1+2t), y(0)="+a+", h="+h+", exact y(t)="+a+"(1+t+t²), compute signed one-step LTE (exact minus Euler) and normalized LTE.";
