@@ -36,10 +36,12 @@ function calculation(){const p=M.problem(calcTopic),toolbar=el("div",{class:"too
  const check=()=>{const flags=fields.map((x,i)=>M.close(M.numericAnswer(x.value),p.answers[i]));tell(out,flags.every(Boolean),flags.every(Boolean)?"Correct. All requested values match. Try another problem without the hint.":flags.map((ok,i)=>p.fields[i]+": "+(ok?"correct":"check your calculation or input format")).join("\n"));};
  box.append(button("Check calculations",check),out,details("Hint",para(p.hint)),details("Worked solution",list(p.steps)),labLink(M.topics[calcTopic][2]));fields.forEach(x=>x.addEventListener("keydown",e=>{if(e.key==="Enter")check();}));root.append(box);}
 const debugTopics=supportedDebug;
+let previousDebugSignature='',debugNumber=0;
 function debug(){
- const p=M.errorCase(debugTopic),toolbar=el("div",{class:"toolbar"}),sel=choice(debugTopics.map(k=>[k,"M"+M.topics[k][0]+" · "+M.topics[k][1]]));sel.value=debugTopic;sel.addEventListener("change",()=>{debugTopic=sel.value;render();});toolbar.append(label("Choose a topic",sel),button("New worked example",render));root.append(toolbar);
+ let p=M.errorCase(debugTopic);for(let tries=0;tries<20&&JSON.stringify(p.lines)===previousDebugSignature;tries++)p=M.errorCase(debugTopic);previousDebugSignature=JSON.stringify(p.lines);debugNumber++;
+ const toolbar=el("div",{class:"toolbar"}),sel=choice(debugTopics.map(k=>[k,"M"+M.topics[k][0]+" · "+M.topics[k][1]]));sel.value=debugTopic;sel.addEventListener("change",()=>{debugTopic=sel.value;const url=new URL(location.href);url.searchParams.set("topic",debugTopic);history.replaceState(null,"",url);render();});toolbar.append(label("Choose a topic",sel),button("New worked example",render));root.append(toolbar);root.append(para("EXAM WORKSHEET · REV 3 · EXAMPLE "+String(debugNumber).padStart(2,"0"),"worksheet-version"));
  const box=panel(),fieldset=el("fieldset",{class:"student-work"}),out=feedback(),radios=[],steps=[];
- box.append(el("h3",{},"01 / Problem"),para(p.prompt,"task-copy"),el("h3",{},"02 / Student's written solution"),para("Read the formulas, substitutions and calculations in order. A single original mistake may affect the remaining work. Select the first step where the student's mathematics becomes incorrect."));
+ box.append(el("h3",{},"01 / Problem"),para(p.prompt,"task-copy"),el("h3",{},"02 / Student's exam worksheet"),para("Trace the calculation as written. Select the first incorrect step, not a later result that follows from it. "+(p.studentRows?"This solution contains three consecutive iterations.":"Every subsequent result uses the student’s own intermediate values.")));
  fieldset.append(el("legend",{},"Select the first incorrect step"));
  p.lines.forEach((line,i)=>{
   const radio=el("input",{type:"radio",name:"debug-line",value:i}),row=el("label",{class:"answer-option worked-step"}),body=el("span",{class:"step-body"});
@@ -50,6 +52,7 @@ function debug(){
  const why=el("textarea",{rows:3,placeholder:"The mistake is … because …"}),solution=el("div"),corrected=el("ol",{class:"work corrected-work"});
  p.correct.forEach(line=>corrected.append(el("li",{class:"step-math"},line)));
  solution.append(para("First incorrect step: "+(p.index+1)+". "+p.why),corrected);
+ if(p.studentRows){const table=el("table",{class:"comparison-table"}),head=el("thead"),tr=el("tr"),body=el("tbody");for(const text of ["n","tₙ","Student wₙ","Correct wₙ","Difference"])tr.append(el("th",{scope:"col"},text));head.append(tr);p.studentRows.forEach(([n,t,w],i)=>{const q=p.correctRows[i][2];body.append(append(el("tr"),...[n,t,w,q,w-q].map(x=>el("td",{},M.fmt(x)))));});table.append(el("caption",{},"How the original mistake affects later iterations"),head,body);solution.append(append(el("div",{class:"table-scroll",tabindex:"0",role:"region","aria-label":"Student and corrected iteration comparison"}),table));}
  const reveal=details("Reveal the complete corrected solution",solution);
  const check=button("Check diagnosis",()=>{
   const i=radios.findIndex(r=>r.checked);if(i<0){tell(out,false,"Select the first incorrect step.");return;}
