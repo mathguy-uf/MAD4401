@@ -202,6 +202,20 @@ const interactiveLabs = {
   'module_3/05_rk2_rk3.ipynb': 'stages',
   'module_3/06_rk4.ipynb': 'stages',
 };
+const practiceLinks = {
+  bisection: ['calculation','debug'], newton: ['calculation','debug','convergence'], fixed: ['calculation'], float: ['calculation'], tables: ['calculation','debug'], least: ['calculation'], diff: ['calculation','convergence'], quad: ['calculation','debug','convergence'], slope: ['phase'], unique: ['phase'], euler: ['calculation','debug','convergence'], stages: ['calculation','debug','convergence'], adaptive: ['convergence']
+};
+const practiceNames = {phase:'Classify equilibria',calculation:'Hand calculation',debug:'Find the mistake',convergence:'Measure convergence'};
+const topicByNotebook = {
+ 'module_1/02_floating_point_and_error.ipynb':'errors','module_1/03_bisection_method.ipynb':'bisection','module_1/04_fixed_point_cobwebs.ipynb':'fixed','module_1/05_newton_method.ipynb':'newton',
+ 'module_2/03_newton_divided_differences.ipynb':'divided','module_2/04_neville_method.ipynb':'neville','module_2/05_least_squares_best_fit.ipynb':'least','module_2/06_numerical_differentiation.ipynb':'difference','module_2/07_riemann_sums.ipynb':'trap','module_2/08_trapezoidal_simpson.ipynb':'simpson',
+ 'module_3/02_euler_method.ipynb':'euler','module_3/03_euler_error.ipynb':'lte','module_3/04_taylor_methods.ipynb':'taylor','module_3/05_rk2_rk3.ipynb':'heun','module_3/06_rk4.ipynb':'rk4'
+};
+function practiceActions(resource) {
+  const lab=interactiveLabs[resource.path],topic=topicByNotebook[resource.path];
+  const modes=(practiceLinks[lab]||[]).filter(mode=>mode!=='calculation'||topic).filter(mode=>mode!=='debug'||['newton','bisection','divided','simpson','euler','heun','lte'].includes(topic));
+  return modes.map(mode=>'<a href="practice/'+(topic?'?topic='+topic:'')+'#'+mode+'">'+practiceNames[mode]+'</a>').join('');
+}
 function makeResourceCard(resource) {
   const links = notebookLinks(resource.path);
   const card = document.createElement('article');
@@ -218,6 +232,7 @@ function makeResourceCard(resource) {
       ${interactiveLabs[resource.path] ? `<a class="lesson-primary" href="labs/#${interactiveLabs[resource.path]}">Explore &amp; check understanding →</a>` : ""}
       <a href="${links.github}">Read lesson &amp; code</a>
     </div>
+    ${practiceActions(resource) ? `<details class="run-options"><summary>Practice independently</summary><div class="notebook-actions">${practiceActions(resource)}</div></details>` : ""}
     <details class="run-options"><summary>Run Python (optional)</summary>
       <div class="notebook-actions"><a href="${links.colab}">Google Colab</a>
       <a href="${links.binder}">Binder / JupyterLab</a></div>
