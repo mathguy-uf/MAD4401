@@ -25,3 +25,16 @@
 .lab #lesson:focus,.lab #lab-title:focus { outline:none!important; }
 @media(max-width:800px){.lab nav#lab-nav {grid-template-columns:repeat(2,minmax(0,1fr));}.lab .control-grid {grid-template-columns:1fr;}.lab .lab-grid {gap:.7rem;}}
 @media(max-width:460px){.lab nav#lab-nav {grid-template-columns:1fr;}.lab {width:calc(100% - 24px)}.lab .lab-panel {padding:.7rem;}.lab .table-scroll {max-height:18rem;}}
+
+/* Visibility audit: readable labels, full-width graphs and visible active values. */
+.lab .plot-panel svg { min-width:0; }
+.lab .graph-note,.lab #diagnostic-description,.lab #history-description {font-size:.86rem; color:var(--phosphor-muted); margin:.45rem 0;}
+.lab .diagnostic-panel {border-top:1px solid var(--border-strong);margin-top:1.2rem;padding-top:1rem;}
+.lab .diagnostic-panel h4 {color:var(--phosphor-bright);}
+.lab tr.selected-row td {background:#203e22;color:#fff2b0;border-block:1px solid #ffd477;font-weight:bold;}
+.lab tr.selected-row td:first-child {border-left:3px solid #ffd477;}
+.lab input:disabled {opacity:.45;cursor:not-allowed;}
+.lab .control-grid {align-items:start;}
+.lab svg text {font-size:12px;}
+@media(min-width:801px){.lab-grid {grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);}}
+@media(max-width:460px){.lab .plot-panel {padding:.35rem;}.lab .plot-panel h4,.lab .plot-panel p{padding-inline:.25rem;}}
