@@ -10,6 +10,8 @@ Module 3 begins with the theory that makes an initial-value problem meaningful, 
 
 Predict, experiment, inspect the table, and explain. Python notebooks remain separate.
 
+**Independent practice:** [Hand calculations](https://mathguy-uf.github.io/MAD4401/practice/?topic=euler#calculation) · [Find the mistake](https://mathguy-uf.github.io/MAD4401/practice/?topic=euler#debug) · [Convergence](https://mathguy-uf.github.io/MAD4401/practice/#convergence) · [Phase-line classification](https://mathguy-uf.github.io/MAD4401/practice/#phase)
+
 ## Start here
 
 | Section | Topic | View | Run in Colab | Launch JupyterLab |
