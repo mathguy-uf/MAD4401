@@ -11,13 +11,21 @@ for(const id of ["newton","bisection","divided","simpson","euler","heun","lte"])
  for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let h=0;h<2;h++)for(let fault=0;fault<3;fault++){
   const draws=[(a+.5)/4,(b+.5)/4,(h+.5)/2,(fault+.5)/3];
   const p=M.errorCase(id,()=>draws.shift());
-  assert.equal(p.index,fault);
-  assert.equal(p.lines.findIndex((x,i)=>x!==p.correct[i]),fault);
-  assert.ok(p.lines.slice(0,fault).every((line,i)=>line===p.correct[i]));
+  assert.equal(p.index,id==='euler'?[1,3,6][fault]:id==='heun'?[1,5,9][fault]:fault);
+  assert.equal(p.lines.findIndex((x,i)=>x!==p.correct[i]),p.index);
+  assert.ok(p.lines.slice(0,p.index).every((line,i)=>line===p.correct[i]));
   assert.ok(p.lines.at(-1)!==p.correct.at(-1));
   assert.ok(Number.isFinite(p.studentAnswer)&&Number.isFinite(p.correctAnswer));
   assert.ok(Math.abs(p.studentAnswer-p.correctAnswer)>1e-10);
   assert.ok(p.lines.some(line=>line.includes("\n")));
+  if(p.studentRows){
+    assert.equal(p.studentRows.length,4);assert.equal(p.correctRows.length,4);
+    assert.ok(p.studentRows.slice(0,fault+1).every((row,i)=>row[2]===p.correctRows[i][2]));
+    assert.ok(p.studentRows.slice(fault+1).every((row,i)=>row[2]!==p.correctRows[i+fault+1][2]));
+    const A=a+2,B=b+1,H=h===0?.25:.5;
+    let w=B;
+    for(let i=0;i<3;i++){const k1=A*i*H+w;w=id==="euler"?w+H*k1:w+H*(k1+A*(i+1)*H+w+H*k1)/2;assert.ok(Math.abs(p.correctRows[i+1][2]-w)<1e-10);}
+  }
   seen.add(p.index);errors++;
  }
  assert.equal(seen.size,3);
