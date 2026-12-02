@@ -49,24 +49,69 @@ function problem(id,r=Math.random){const I=(a,b)=>integer(a,b,r),a=I(1,4),b=I(1,
  case "lte":{const H=pick([.25,.5],r),exact=a*(1+H+H*H),w=a*(1+H),def=exact-w;return {prompt:"For y′=a(1+2t) with a="+a+", y(0)="+a+", h="+H+", the exact solution is y(t)=a(1+t+t²). Find the signed one-step LTE (exact minus Euler) and normalized LTE.",fields:["One-step LTE","Normalized LTE"],answers:[def,def/H],hint:"Start at the exact initial value; normalize by dividing the one-step defect by h.",steps:["Euler w₁="+fmt(w)+", exact y(h)="+fmt(exact),"One-step LTE="+fmt(def),"Normalized LTE="+fmt(def/H)]};}
  default:throw Error("unknown topic "+id);
  }}
-function errorCase(id,r=Math.random){const a=integer(2,5,r),b=integer(1,4,r),h=pick([.25,.5],r),mk=(prompt,correct,bad,index,why)=>{
- const alternatives=[[index,bad,why]];
- // Inject a different incorrect numerical statement when possible.
- // The unaffected lines remain independent correct checks.
- for(let i=0;i<correct.length;i++){if(i===index)continue;const match=correct[i].match(/=([-+]?(?:\d+(?:\.\d+)?|\.\d+)(?:e[+-]?\d+)?)$/i);
-  if(match){const value=Number(match[1]);if(Number.isFinite(value)){const wrong=correct[i].slice(0,-match[1].length)+fmt(value+1);alternatives.push([i,wrong,"Recompute this quantity using the stated data and method. The correct line is: "+correct[i]+"."]);}}}
- const [j,replacement,explanation]=pick(alternatives,r);return{prompt,lines:correct.map((x,i)=>i===j?replacement:x),correct,index:j,why:explanation};
- };
+function errorCase(id,r=Math.random){
+ const a=integer(2,5,r),b=integer(1,4,r),h=pick([.25,.5],r),fault=integer(0,2,r),F=fmt;
+ // The erroneous calculation carries its own intermediate values forward.
+ function generate(bad){
+ const e=bad?fault:-1;let prompt,lines,why,answer;
  switch(id){
- case "newton":{const p=a,c=b,pf=p*p-c,d=2*p;return mk("One Newton step for f(x)=x²−"+c+", p₀="+p+".",["f(p₀)="+pf,"f′(p₀)="+d,"p₁=p₀−f(p₀)/f′(p₀)","p₁="+p+"−"+pf+"/"+d+"="+fmt(p-pf/d)],pick(["f′(p₀)="+p,"f′(p₀)="+(d+1)],r),1,"Differentiate x² to get 2x. The correct derivative is "+d+". Later lines are independent checks using correct values.");}
- case "bisection":{const k=a,c=k*k+k,m=k+.5;return mk("One bisection step for x²−"+c+" on ["+k+","+(k+1)+"].",["f(a)="+(-k)+", f(b)="+(k+1),"p₁="+m,"f(p₁)=0.25 > 0","Retain ["+k+","+m+"]"],"Retain ["+m+","+(k+1)+"]",3,"The left endpoint has negative function value and the midpoint has positive value. Retain the sign-changing left half.");}
- case "divided":{const ys=[b,a+b,9+3*a+b],d0=a,d1=a+4.5,d2=(d1-d0)/3;return mk("Construct divided differences for data (0,"+ys[0]+"), (1,"+ys[1]+"), (3,"+ys[2]+").",["f[0,1]="+fmt(d0),"f[1,3]="+fmt(d1),"f[0,1,3]=(f[1,3]−f[0,1])/(3−0)","f[0,1,3]="+fmt(d2)],"f[0,1,3]=(f[1,3]−f[0,1])/(3−1)",2,"The denominator is the distance between the outermost nodes, not the final adjacent pair.");}
- case "simpson":{const f=x=>a*x*x+b;return mk("Composite Simpson on [0,2] with n=2 for f(x)="+a+"x²+"+b+".",["h=1","f₀="+f(0)+", f₁="+f(1)+", f₂="+f(2),"S=(h/3)(f₀+4f₁+f₂)","S="+fmt((f(0)+4*f(1)+f(2))/3)],"S=(h/3)(f₀+2f₁+f₂)",2,"For one Simpson panel, the center receives weight 4. The weights are 1,4,1.");}
- case "euler":{const y=b,ans=y+h*y;return mk("Euler for y′="+a+"t+y, y(0)="+y+", h="+h+".",["t₀=0, w₀="+y,"f(t₀,w₀)="+y,"w₁=w₀+h f(t₀,w₀)","w₁="+fmt(ans)],"f(t₀,w₀)="+fmt(a*h+y),1,"Euler uses the current time t₀=0, not t₁=h. Evaluating at the future time changes the method.");}
- case "heun":{const k1=b,p=b+h*k1,k2=a*h+p,ans=b+h*(k1+k2)/2;return mk("Improved Euler for y′="+a+"t+y, y(0)="+b+", h="+h+".",["k₁="+b,"Predicted endpoint="+fmt(p),"k₂=f(h,predicted endpoint)="+fmt(k2),"w₁="+fmt(ans)],"k₂=f(h,w₀)="+fmt(a*h+b),2,"Heun evaluates the second slope at the Euler-predicted endpoint, not at the original height.");}
- case "lte":{const def=a*h*h;return mk("Euler on y′="+a+"(1+2t), y(0)="+a+", h="+h+".",["Exact endpoint="+fmt(a*(1+h+h*h)),"Euler endpoint="+fmt(a*(1+h)),"One-step LTE="+fmt(def),"Normalized LTE="+fmt(def/h)],"Normalized LTE="+fmt(def*h),3,"Normalized LTE is the exact-start defect divided by h, not multiplied by h.");}
+ case "divided":{
+ const y0=b,y1=a+b,y2=9+3*a+b,D0=e===0?2:1,D1=e===1?3:2,D2=e===2?2:3,d0=(y1-y0)/D0,d1=(y2-y1)/D1,d2=(d1-d0)/D2;
+ prompt="Construct divided differences for data (0,"+y0+"), (1,"+y1+"), (3,"+y2+").";
+ lines=["f[0,1] = (f(1) − f(0))/(1 − 0)\n= ("+y1+" − "+y0+")/"+D0+" = "+F(d0),
+ "f[1,3] = (f(3) − f(1))/(3 − 1)\n= ("+y2+" − "+y1+")/"+D1+" = "+F(d1),
+ "f[0,1,3] = (f[1,3] − f[0,1])/(3 − "+(e===2?1:0)+")\n= ("+F(d1)+" − "+F(d0)+")/"+D2+" = "+F(d2),
+ "Newton coefficients: "+[y0,d0,d2].map(F).join(", ")+"."];
+ why=["The first denominator is 1−0=1, not 2.","The second denominator is 3−1=2, not 3.","For the second divided difference, divide by the distance between the outermost nodes, 3−0=3."][fault];answer=d2;break;}
+ case "newton":{
+ const p=a,c=b===a*a?3:b,fp=p*p+(e===0?c:-c),d=e===1?p:2*p,sign=e===2?"+":"−",next=p+(e===2?1:-1)*fp/d;
+ prompt="Apply one Newton step to f(x)=x²−"+c+" with p₀="+p+".";
+ lines=["f(p₀) = "+p+"² "+(e===0?"+":"−")+" "+c+" = "+F(fp),"f′(x) = "+(e===1?"x":"2x")+"\nf′("+p+") = "+F(d),
+ "p₁ = p₀ "+sign+" f(p₀)/f′(p₀)\n= "+p+" "+sign+" "+F(fp)+"/"+F(d)+" = "+F(next),"The next approximation is p₁ = "+F(next)+"."];
+ why=["The constant is subtracted, not added.","The derivative of x² is 2x, not x.","Newton subtracts f(p₀)/f′(p₀)."][fault];answer=next;break;}
+ case "bisection":{
+ const k=a,c=k*k+k,lo=k,hi=k+1,f=x=>x*x-c,fl=f(lo),fu=f(hi),mid=lo+(e===0?.25:.5),fm=(e===1?-1:1)*f(mid),keep=(fl*fm<0)!==(e===2),l=keep?lo:mid,u=keep?mid:hi;
+ prompt="Perform one bisection iteration on f(x)=x²−"+c+" with ["+lo+", "+hi+"].";
+ lines=["p₁ = "+(e===0?"a₁+(b₁−a₁)/4":"(a₁+b₁)/2")+"\n= "+(e===0?lo+" + ("+hi+"−"+lo+")/4":"("+lo+"+"+hi+")/2")+" = "+F(mid),
+ "f(a₁) = "+lo+"²−"+c+" = "+F(fl)+"; f(b₁) = "+hi+"²−"+c+" = "+F(fu)+"\nf(p₁) = "+(e===1?"−(":"")+F(mid)+"²−"+c+(e===1?")":"")+" = "+F(fm),
+ "Retain the "+(keep?"left":"right")+" half as the sign-changing interval.\n[a₂,b₂] = ["+F(l)+", "+F(u)+"]",
+ "Next midpoint = ("+F(l)+"+"+F(u)+")/2 = "+F((l+u)/2)+"."];
+ why=["Bisection uses the midpoint, not the first quarter point.","Evaluate f(p₁)=p₁²−c without reversing the sign.","Keep the half with opposite signs at its endpoints."][fault];answer=(l+u)/2;break;}
+ case "simpson":{
+ const f=x=>a*x*x+b,H=e===0?2:1,y0=f(0),y1=f(H),y2=f(2*H),weight=e===1?2:4,D=e===2?2:3,S=H/D*(y0+weight*y1+y2);
+ prompt="Use composite Simpson’s rule with n=2 subintervals to approximate the integral of "+a+"x²+"+b+" on [0,2].";
+ lines=["h = (2−0)/"+(e===0?1:2)+" = "+F(H)+"\nx₀=0, x₁="+F(H)+", x₂="+F(2*H),
+ "f₀ = "+b+", f₁ = "+a+"("+F(H)+")²+"+b+" = "+F(y1)+", f₂ = "+a+"("+F(2*H)+")²+"+b+" = "+F(y2)+"\nWeighted sum = f₀ + "+weight+"f₁ + f₂\n= "+F(y0)+" + "+weight+"("+F(y1)+") + "+F(y2)+" = "+F(y0+weight*y1+y2),
+ "S = (h/"+D+") × weighted sum\n= ("+F(H)+"/"+D+")("+F(y0+weight*y1+y2)+") = "+F(S),"Integral approximation = "+F(S)+"."];
+ why=["Divide the interval length by n=2, not 1.","The Simpson weights are 1,4,1.","The prefactor is h/3, not h/2."][fault];answer=S;break;}
+ case "euler":{
+ const y=b,t=e===0?h:0,k=a*t+y,H=e===1?h*h:h,sign=e===2?"−":"+",w=y+(e===2?-1:1)*H*k;
+ prompt="Use Euler’s method for y′="+a+"t+y, y(0)="+b+", h="+h+". Compute w₁.";
+ lines=["w₀ = "+y+", t₀ = "+F(t)+"\nf(t₀,w₀) = "+a+"("+F(t)+") + "+y+" = "+F(k),
+ "Increment = "+(e===1?"h²":"h")+"f(t₀,w₀)\n= "+F(H)+"("+F(k)+") = "+F(H*k),
+ "w₁ = w₀ "+sign+" increment\n= "+y+" "+sign+" "+F(H*k)+" = "+F(w),"At t₁="+h+", the approximation is w₁="+F(w)+"."];
+ why=["Euler uses the given initial time t₀=0, not h.","Multiply the slope by h, not h².","Euler adds the signed increment to the current value."][fault];answer=w;break;}
+ case "heun":{
+ const k1=b,H=(e===0?.5:1)*h,p=b+H*k1,y=e===1?b:p,k2=a*h+y,D=e===2?1:2,w=b+h*(k1+k2)/D;
+ prompt="Use Improved Euler (Heun) for y′="+a+"t+y, y(0)="+b+", h="+h+". Compute w₁.";
+ lines=["k₁ = f(0,"+b+") = "+b+"\nPredictor w* = w₀ + "+(e===0?"(h/2)":"h")+"k₁\n= "+b+" + "+F(H)+"("+k1+") = "+F(p),
+ "k₂ = f(h,"+(e===1?"w₀":"w*")+")\n= "+a+"("+h+") + "+F(y)+" = "+F(k2),
+ "w₁ = w₀ + h(k₁+k₂)/"+D+"\n= "+b+" + "+h+"("+k1+" + "+F(k2)+")/"+D+" = "+F(w),"Thus y("+h+") ≈ "+F(w)+"."];
+ why=["Heun predicts the full endpoint using h, not h/2.","Evaluate the second slope at the predicted endpoint w*, not w₀.","Average the slopes by dividing the sum by 2."][fault];answer=w;break;}
+ case "lte":{
+ const exact=a*(1+h+h*h),H=e===0?h*h:h,w=a+H*a,def=(e===1?-1:1)*(exact-w),tau=e===2?def*h:def/h;
+ prompt="For y′="+a+"(1+2t), y(0)="+a+", h="+h+", exact y(t)="+a+"(1+t+t²), compute signed one-step LTE (exact minus Euler) and normalized LTE.";
+ lines=["y(h) = "+a+"(1 + "+h+" + "+h+"²) = "+F(exact)+"\nw₁ = "+a+" + "+(e===0?"h²":"h")+"f(0,"+a+")\n= "+a+" + "+F(H)+"("+a+") = "+F(w),
+ "One-step LTE = "+(e===1?"w₁ − y(h)":"y(h) − w₁")+"\n= "+(e===1?F(w)+" − "+F(exact):F(exact)+" − "+F(w))+" = "+F(def),
+ "Normalized LTE = (one-step LTE) "+(e===2?"× h":"/ h")+"\n= "+F(def)+(e===2?" × ":" / ")+h+" = "+F(tau),"One-step LTE = "+F(def)+"; normalized LTE = "+F(tau)+"."];
+ why=["Euler uses h times the initial slope, not h².","The question defines the signed defect as exact minus numerical.","Normalize by dividing the exact-start defect by h."][fault];answer=tau;break;}
  default:throw Error("unknown error case");
- }}
+ }
+ return {prompt,lines,why,answer};
+ }
+ const correct=generate(false),student=generate(true);
+ return {prompt:student.prompt,lines:student.lines,correct:correct.lines,index:fault,why:student.why,studentAnswer:student.answer,correctAnswer:correct.answer};
+}
 const convergenceMethods={
  Euler:{family:"ODE",order:1},Heun:{family:"ODE",order:2},RK4:{family:"ODE",order:4},Trapezoid:{family:"quadrature",order:2},Simpson:{family:"quadrature",order:4},Forward:{family:"differentiation",order:1},Centered:{family:"differentiation",order:2}
 };
