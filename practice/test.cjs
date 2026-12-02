@@ -4,7 +4,32 @@ let seed=4401;
 function rng(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/2**32;}
 let count=0;
 for(const id of Object.keys(M.topics)){for(let j=0;j<200;j++){const p=M.problem(id,rng);assert.equal(p.fields.length,p.answers.length);assert.ok(p.answers.every(Number.isFinite));assert.ok(p.steps.length);for(const a of p.answers){assert.ok(M.close(M.numericAnswer(String(a)),a));assert.ok(!M.close(a+Math.max(1,Math.abs(a)),a));}count++;}}
-let errors=0;for(const id of ["newton","bisection","divided","simpson","euler","heun","lte"]){for(let j=0;j<200;j++){const p=M.errorCase(id,rng);assert.deepEqual(p.lines.map((x,i)=>x===p.correct[i]?null:i).filter(x=>x!==null),[p.index]);errors++;}}
+let errors=0;
+for(const id of ["newton","bisection","divided","simpson","euler","heun","lte"]){
+ const seen=new Set();
+ // Exhaust every a, b, step-size and misconception choice.
+ for(let a=0;a<4;a++)for(let b=0;b<4;b++)for(let h=0;h<2;h++)for(let fault=0;fault<3;fault++){
+  const draws=[(a+.5)/4,(b+.5)/4,(h+.5)/2,(fault+.5)/3];
+  const p=M.errorCase(id,()=>draws.shift());
+  assert.equal(p.index,fault);
+  assert.equal(p.lines.findIndex((x,i)=>x!==p.correct[i]),fault);
+  assert.ok(p.lines.slice(0,fault).every((line,i)=>line===p.correct[i]));
+  assert.ok(p.lines.at(-1)!==p.correct.at(-1));
+  assert.ok(Number.isFinite(p.studentAnswer)&&Number.isFinite(p.correctAnswer));
+  assert.ok(Math.abs(p.studentAnswer-p.correctAnswer)>1e-10);
+  assert.ok(p.lines.some(line=>line.includes("\n")));
+  seen.add(p.index);errors++;
+ }
+ assert.equal(seen.size,3);
+}
+// Regression for the screenshot: (0,2),(1,5),(3,20).
+const draws=[.375,.375,.25,.85],dd=M.errorCase("divided",()=>draws.shift());
+assert.equal(dd.index,2);
+assert.equal(dd.studentAnswer,2.25);
+assert.equal(dd.correctAnswer,1.5);
+assert.ok(dd.lines[2].includes("(7.5 − 3)/2 = 2.25"));
+assert.ok(dd.correct[2].includes("(7.5 − 3)/3 = 1.5"));
+
 for(let i=0;i<M.phaseCases.length;i++){const p=M.phase(i);p.roots.forEach((r,j)=>{assert.ok(p.f(r)===0);const l=Math.sign(p.f(r-.01)),u=Math.sign(p.f(r+.01));assert.equal(l,p.signs[j]);assert.equal(u,p.signs[j+1]);assert.equal(p.types[j],l===u?"semistable":l>0?"stable":"unstable");assert.equal(p.sides[j],l!==u?"":l>0?"attracts from below; repels above":"repels below; attracts from above");});}
 assert.deepEqual(M.phase(2).types,["unstable","stable","semistable"]);
 const near=(x,y,t=1e-10)=>assert.ok(Math.abs(x-y)<=t, x+" vs "+y);
