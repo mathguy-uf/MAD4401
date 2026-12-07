@@ -66,49 +66,71 @@ cd MAD4401
 
 You now have a local folder named `MAD4401` containing the course files.
 
-### Step D — Install the Python packages
+### Step D — Set up Python and open JupyterLab
 
-From inside the `MAD4401` folder:
+The course’s automated notebook checks use Python 3.12, so use 3.12 if you are
+installing Python for this course. Run the commands below
+from inside the `MAD4401` folder, where you can see `requirements.txt`.
+The `.venv` folder keeps this course’s packages separate from your other projects.
+
+**macOS or Linux**
 
 ```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m jupyterlab
+```
+
+**Windows PowerShell**
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+If Windows does not recognize `py`, use `python -m venv .venv` instead.
+In either case, check `py --version` or `python --version` before creating the
+environment if you have more than one version installed.
+
+**If you already use Anaconda or Miniconda**
+
+Use an activated course environment instead of creating a `.venv`. Run this
+from the course folder in an Anaconda Prompt or a terminal where Conda works:
+
+```bash
+conda create -n mad4401 python=3.12 pip
+conda activate mad4401
 python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
 
-If your computer does not recognize `python`, try one of these instead:
+JupyterLab should open in your browser. Navigate to a course notebook and choose
+its local Python kernel. If an import fails, run the following in a temporary
+notebook cell to check which Python the kernel is using:
 
-```bash
-python3 -m pip install -r requirements.txt
+```python
+import sys
+print(sys.executable)
 ```
 
-or on some Windows systems:
-
-```bash
-py -m pip install -r requirements.txt
-```
-
-### Step E — Open JupyterLab
-
-```bash
-jupyter lab
-```
-
-Your browser should open JupyterLab. Navigate to the module and notebook you want.
-
-To stop JupyterLab, return to the terminal and press `Ctrl+C`.
+The path should point to the course’s `.venv` or the `mad4401` Conda environment
+where you installed the packages. To stop JupyterLab, return to the terminal and
+press `Ctrl+C`.
 
 ## 3. What to do on a normal class day
 
-Once you have cloned the repository, **do not clone it again**.
+Return to your existing `MAD4401` folder and run `git pull`; do not clone it
+again. Then launch JupyterLab from the same environment:
 
-A normal session is:
+- macOS/Linux: `./.venv/bin/python -m jupyterlab`.
+- Windows PowerShell: `.\.venv\Scripts\python.exe -m jupyterlab`.
+- Conda: run `conda activate mad4401`, then `python -m jupyterlab`.
 
-```bash
-cd Documents/MAD4401
-git pull
-jupyter lab
-```
-
-If your `MAD4401` folder is somewhere else, change the `cd` command accordingly.
+If `requirements.txt` changes, rerun the matching install command above.
+If an operating system or Python upgrade removes the interpreter your `.venv`
+used, stop JupyterLab, remove only the old `.venv` folder, and repeat Step D
+with the new interpreter. Keep the course folder and your notebooks.
 
 ### What does `git pull` do?
 
@@ -250,12 +272,11 @@ Git is not installed or is not available in your terminal.
 ### `python: command not found`
 Try `python3` or `py` depending on your operating system.
 
-### `jupyter: command not found`
-Run the package installation command again from the repository folder:
+### JupyterLab does not launch or a package is missing
 
-```bash
-python -m pip install -r requirements.txt
-```
+Use the install and launch commands in [Step D](#step-d--set-up-python-and-open-jupyterlab).
+Both commands must use the same environment; do not switch to a bare `jupyter`
+command to launch a different installation.
 
 ### `git pull` refuses because files were modified
 Use `git status`, copy any work you want to preserve, restore the instructor version of the affected course file, and then pull again.

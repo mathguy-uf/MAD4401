@@ -20,23 +20,7 @@ The site organizes the course into three modules and gives you three ways to use
 
 ## If you want the course on your computer
 
-Clone the repository once:
-
-```bash
-cd Documents
-git clone https://github.com/mathguy-uf/MAD4401.git
-cd MAD4401
-python -m pip install -r requirements.txt
-jupyter lab
-```
-
-On later class days, do **not** clone it again. Update your copy instead:
-
-```bash
-cd Documents/MAD4401
-git pull
-jupyter lab
-```
+**[Set up Python and JupyterLab on your computer](GITHUB_GUIDE.md#step-d--set-up-python-and-open-jupyterlab)** after [cloning the repository](GITHUB_GUIDE.md#step-c--clone-the-repository). The guide explains how to reuse the same course environment on later days.
 
 The three Git commands you will use most often are:
 
