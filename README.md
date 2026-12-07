@@ -48,23 +48,7 @@ Every module offers the same three options:
 2. **Run in Colab** — execute one notebook in Google Colab.
 3. **Launch Binder** — open the repository in a temporary JupyterLab environment.
 
-For repeated local use, clone the repository once:
-
-```bash
-cd Documents
-git clone https://github.com/mathguy-uf/MAD4401.git
-cd MAD4401
-python -m pip install -r requirements.txt
-jupyter lab
-```
-
-Later:
-
-```bash
-cd Documents/MAD4401
-git pull
-jupyter lab
-```
+For repeated local use, [clone the repository](GITHUB_GUIDE.md#step-c--clone-the-repository) once, then follow the [Python and JupyterLab setup](GITHUB_GUIDE.md#step-d--set-up-python-and-open-jupyterlab) for your operating system. Reuse the same course environment when you return.
 
 For normal course use, the most important Git commands are:
 
