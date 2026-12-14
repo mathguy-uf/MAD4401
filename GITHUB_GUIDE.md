@@ -66,49 +66,78 @@ cd MAD4401
 
 You now have a local folder named `MAD4401` containing the course files.
 
-### Step D — Install the Python packages
+### Step D — Set up Python and open JupyterLab
 
-From inside the `MAD4401` folder:
+If you have not cloned the course yet, start with [Step C](#step-c--clone-the-repository).
+From the `MAD4401` folder containing `requirements.txt`, **choose one** of the
+three options below.
+
+If you use Conda, skip ahead to [Anaconda or Miniconda](#anaconda-or-miniconda).
+If you need to install Python, choose 3.12 to match the course notebook checks.
+The macOS, Linux and Windows commands use the Python inside `.venv` directly,
+so you can skip activation.
+
+#### macOS or Linux
 
 ```bash
+python3 -m venv .venv
+./.venv/bin/python -m pip install -r requirements.txt
+./.venv/bin/python -m jupyterlab
+```
+
+#### Windows PowerShell
+
+```powershell
+py -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m jupyterlab
+```
+
+If Windows does not recognize `py`, use `python -m venv .venv` instead.
+In either case, check `py --version` or `python --version` before creating the
+environment if you have more than one version installed.
+
+#### Anaconda or Miniconda
+
+Use an activated course environment instead of creating a `.venv`. Run this
+from the course folder in an Anaconda Prompt or a terminal where Conda works:
+
+```bash
+conda create -n mad4401 python=3.12 pip
+conda activate mad4401
 python -m pip install -r requirements.txt
+python -m jupyterlab
 ```
 
-If your computer does not recognize `python`, try one of these instead:
+#### Check your setup
 
-```bash
-python3 -m pip install -r requirements.txt
+In JupyterLab, open `module_1/01_taylor_series.ipynb` and choose its local
+Python kernel. Run this in a temporary cell to check which Python it uses.
+
+```python
+import sys
+print(sys.executable)
 ```
 
-or on some Windows systems:
-
-```bash
-py -m pip install -r requirements.txt
-```
-
-### Step E — Open JupyterLab
-
-```bash
-jupyter lab
-```
-
-Your browser should open JupyterLab. Navigate to the module and notebook you want.
-
-To stop JupyterLab, return to the terminal and press `Ctrl+C`.
+The path should point to the course’s `.venv` or the `mad4401` Conda environment
+where you installed the packages. To stop JupyterLab, return to the terminal and
+press `Ctrl+C`.
 
 ## 3. What to do on a normal class day
 
-Once you have cloned the repository, **do not clone it again**.
+Return to your existing `MAD4401` folder and run `git pull`. If `requirements.txt`
+changed, repeat the install command from Step D before launching JupyterLab.
+Conda users should activate `mad4401` before installing packages.
 
-A normal session is:
+Use the launch command for your environment.
 
-```bash
-cd Documents/MAD4401
-git pull
-jupyter lab
-```
+- macOS/Linux: `./.venv/bin/python -m jupyterlab`.
+- Windows PowerShell: `.\.venv\Scripts\python.exe -m jupyterlab`.
+- Conda: run `conda activate mad4401`, then `python -m jupyterlab`.
 
-If your `MAD4401` folder is somewhere else, change the `cd` command accordingly.
+If an operating system or Python upgrade removes the interpreter your `.venv`
+used, stop JupyterLab and move the old `.venv` folder outside the repository.
+Repeat Step D with the new interpreter. Keep the course folder and your notebooks.
 
 ### What does `git pull` do?
 
@@ -250,12 +279,10 @@ Git is not installed or is not available in your terminal.
 ### `python: command not found`
 Try `python3` or `py` depending on your operating system.
 
-### `jupyter: command not found`
-Run the package installation command again from the repository folder:
+### JupyterLab does not launch or a package is missing
 
-```bash
-python -m pip install -r requirements.txt
-```
+Use the install and launch commands in [Step D](#step-d--set-up-python-and-open-jupyterlab).
+Use the same environment for both commands.
 
 ### `git pull` refuses because files were modified
 Use `git status`, copy any work you want to preserve, restore the instructor version of the affected course file, and then pull again.
