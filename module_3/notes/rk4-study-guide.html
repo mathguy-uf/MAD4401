@@ -7,8 +7,20 @@
 <style>
 body { max-width: 46rem; margin: auto; padding: 1rem; font: 1.05rem/1.6 system-ui, sans-serif; color: #18243a; background: #fff; }
 a { color: #003087; text-decoration: underline; }
-a:focus-visible { outline: 3px solid #003087; outline-offset: 3px; }
-h1, h2 { line-height: 1.2; }
+a:focus-visible, .scroll:focus-visible { outline: 3px solid #003087; outline-offset: 3px; }
+h1, h2 { line-height: 1.2; overflow-wrap: anywhere; }
+main { container-type: inline-size; }
+.scroll { max-width: 100%; overflow-x: auto; }
+span.scroll { display: inline-block; vertical-align: middle; padding-block: .2em; }
+/* Wide layouts need no extra tab stops for the table or equations. */
+@container (min-width: 24em) {
+  .scroll, span.scroll { display: contents; }
+}
+@media (max-width: 24rem) {
+  body { padding: .5rem; }
+  ol { padding-left: 1.6em; }
+  table { font-size: 1rem; }
+}
 table { width: 100%; border-collapse: collapse; }
 caption { text-align: left; font-weight: bold; margin-bottom: .4rem; }
 th, td { border: 1px solid #60728a; padding: .25rem; text-align: left; }
@@ -27,10 +39,13 @@ th { background: #edf3fc; }
 <h1>Classical RK4: Four slopes, one step</h1>
 <p>This MAD 4401 study guide covers the RK2 comparison and classical RK4 example in slides 12 and 14–18 of the geometric introduction. It describes the stage diagrams in words.</p>
 <h2>What changes from RK2 to RK4?</h2>
-<p>Slide 12 compares Improved Euler, midpoint RK2, and Ralston RK2. All three use two slopes and have global order two under the usual smoothness and Lipschitz assumptions. They sample the second slope at different times and assign different weights. Classical RK4 uses four coordinated samples, with two different trial heights at the same midpoint time.</p>
-<table><caption>Two-stage methods (slide 12)</caption><thead><tr><th scope="col">Method</th><th scope="col">Second sample time<br>(fraction of step)</th><th scope="col">First weight</th><th scope="col">Second weight</th></tr></thead><tbody><tr><th scope="row">Improved Euler</th><td>1</td><td>1/2</td><td>1/2</td></tr><tr><th scope="row">Midpoint RK2</th><td>1/2</td><td>0</td><td>1</td></tr><tr><th scope="row">Ralston RK2</th><td>2/3</td><td>1/4</td><td>3/4</td></tr></tbody></table>
+<p>Slide 12 compares Improved Euler, midpoint RK2, and Ralston RK2. All three use two slopes and have global order two under the usual smoothness and Lipschitz assumptions. They sample the second slope at different times and assign different weights. Classical RK4 samples four slopes. It calculates the midpoint height twice, once with the first slope and again with the second. The two heights can differ, as they do in the example below.</p>
+<p>Read the sample time as the fraction of the step taken before measuring the second slope. For example, midpoint RK2 takes half a step and gives the second slope all the weight.</p>
+<div class="scroll" tabindex="0" role="region" aria-labelledby="rk2-caption">
+<table><caption id="rk2-caption">Two-stage methods (slide 12)</caption><thead><tr><th scope="col">Method</th><th scope="col">Sample time</th><th scope="col">First weight</th><th scope="col">Second weight</th></tr></thead><tbody><tr><th scope="row">Improved Euler</th><td>1</td><td>1/2</td><td>1/2</td></tr><tr><th scope="row">Midpoint RK2</th><td>1/2</td><td>0</td><td>1</td></tr><tr><th scope="row">Ralston RK2</th><td>2/3</td><td>1/4</td><td>3/4</td></tr></tbody></table>
+</div>
 <h2>Follow the four trial points</h2>
-<p>Take one step of size 1 for <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>′</mo><mo>=</mo><mi>y</mi></math>, starting at (0, 1). The slope at any point equals its height; the exact curve is <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>e</mi><mi>t</mi></msup></math>.</p>
+<p>Take one step of size 1 for <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>′</mo><mo>=</mo><mi>y</mi></math>, starting at (0, 1). The slope at any point equals its height. The exact curve is <math xmlns="http://www.w3.org/1998/Math/MathML"><msup><mi>e</mi><mi>t</mi></msup></math>.</p>
 <ol>
 <li><strong>Stage 1:</strong> At (0, 1), sample slope 1.</li>
 <li><strong>Stage 2, first midpoint (slide 14):</strong> Draw an arrow from (0, 1) halfway across the step, with slope 1. It ends at P₂ = (0.5, 1.5), below the exact curve at that time. Sample slope 1.5 there.</li>
@@ -38,18 +53,18 @@ th { background: #edf3fc; }
 <li><strong>Stage 4, endpoint trial (slide 16):</strong> Start at (0, 1) and follow slope 1.75 for the full step. The arrow ends at P₄ = (1, 2.75), just above the exact curve. Sample slope 2.75 there. This trial height is not the final RK4 answer.</li>
 </ol>
 <h2>Combine the slopes (slide 17)</h2>
-<p>The slope weights, in order, are 1/6, 1/3, 1/3, and 1/6. Each midpoint slope contributes twice as much as either endpoint slope. The weighted slope is <math xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1.5</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1.75</mn><mo>+</mo><mn>2.75</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>41</mn></mrow><mrow><mn>24</mn></mrow></mfrac></math>.</p>
-<p>Multiply by the step size and add to the starting height. The RK4 estimate is <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>41</mn></mrow><mrow><mn>24</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>65</mn></mrow><mrow><mn>24</mn></mrow></mfrac><mo>≈</mo><mn>2.708333</mn></math>. Compare the trial height 2.75 and the exact value of about 2.718282.</p>
+<p>The slope weights, in order, are 1/6, 1/3, 1/3, and 1/6. Each midpoint slope contributes twice as much as either endpoint slope. The weighted slope is <span class="scroll" tabindex="0"><math displaystyle="true" xmlns="http://www.w3.org/1998/Math/MathML"><mfrac><mrow><mn>1</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1.5</mn><mo>+</mo><mn>2</mn><mo>×</mo><mn>1.75</mn><mo>+</mo><mn>2.75</mn></mrow><mrow><mn>6</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>41</mn></mrow><mrow><mn>24</mn></mrow></mfrac></math></span>.</p>
+<p>Multiply by the step size and add to the starting height. The RK4 estimate is <span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mn>1</mn></msub><mo>=</mo><mn>1</mn><mo>+</mo><mfrac><mrow><mn>41</mn></mrow><mrow><mn>24</mn></mrow></mfrac><mo>=</mo><mfrac><mrow><mn>65</mn></mrow><mrow><mn>24</mn></mrow></mfrac><mo>≈</mo><mn>2.708333</mn></math></span>. Compare the trial height 2.75 and the exact value of about 2.718282.</p>
 <h2>Use this on a general equation (slide 18)</h2>
-<p>For <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>′</mo><mo>=</mo><mi>f</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>, start at time <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>n</mi></msub></math> with height <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>n</mi></msub></math>. Every trial height is measured from that starting height, not from the previous trial.</p>
+<p>Let <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>h</mi></math> be the step size. For <math xmlns="http://www.w3.org/1998/Math/MathML"><mi>y</mi><mo>′</mo><mo>=</mo><mi>f</mi><mo>(</mo><mi>t</mi><mo>,</mo><mi>y</mi><mo>)</mo></math>, start at time <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>t</mi><mi>n</mi></msub></math> with height <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mi>n</mi></msub></math>. Every trial height is measured from that starting height, not from the previous trial.</p>
 <ol>
-<li>Sample at the start: <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>)</mo></math>.</li>
-<li>Sample at the midpoint using the first slope: <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mi>k</mi><mn>1</mn></msub><mo>)</mo></math>.</li>
-<li>Sample at the same time using the second slope to set the height: <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>3</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mi>k</mi><mn>2</mn></msub><mo>)</mo></math>.</li>
-<li>Sample at the endpoint using the third slope to set the height: <math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>4</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><msub><mi>k</mi><mn>3</mn></msub><mo>)</mo></math>.</li>
+<li>Sample at the start: <span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>1</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>)</mo></math></span>.</li>
+<li>Sample at the midpoint using the first slope: <span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>2</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mi>k</mi><mn>1</mn></msub><mo>)</mo></math></span>.</li>
+<li>Sample at the same time using the second slope to set the height: <span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>3</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>2</mn></mrow></mfrac><msub><mi>k</mi><mn>2</mn></msub><mo>)</mo></math></span>.</li>
+<li>Sample at the endpoint using the third slope to set the height: <span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>k</mi><mn>4</mn></msub><mo>=</mo><mi>f</mi><mo>(</mo><msub><mi>t</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><mo>,</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mi>h</mi><msub><mi>k</mi><mn>3</mn></msub><mo>)</mo></math></span>.</li>
 </ol>
 <p>Multiply the weighted slope by the full step size to get the change in height:</p>
-<p><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>6</mn></mrow></mfrac><mo>(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo>)</mo></math>.</p>
+<p><span class="scroll" tabindex="0"><math xmlns="http://www.w3.org/1998/Math/MathML"><msub><mi>y</mi><mrow><mi>n</mi><mo>+</mo><mn>1</mn></mrow></msub><mo>=</mo><msub><mi>y</mi><mi>n</mi></msub><mo>+</mo><mfrac><mrow><mi>h</mi></mrow><mrow><mn>6</mn></mrow></mfrac><mo>(</mo><msub><mi>k</mi><mn>1</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>2</mn></msub><mo>+</mo><mn>2</mn><msub><mi>k</mi><mn>3</mn></msub><mo>+</mo><msub><mi>k</mi><mn>4</mn></msub><mo>)</mo></math></span>.</p>
 <p><strong>Quick check:</strong> Why are the second and third slopes different if their time coordinates are the same? Their trial heights are different, and in this example the slope equals the height.</p>
 </main>
 </body>
